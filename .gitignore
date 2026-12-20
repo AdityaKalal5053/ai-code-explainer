@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Environments
+.venv/
+venv/
+env/
+conda_envs/
+
+# Secrets & Local Configuration (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Local fallback database & caches
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-*
+data/local_history.db
+data/local_history.db-journal
+data/local_history.db-wal
+data/local_history.db-shm
+.hf_cache/
+hf_cache/
+*.tmp
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

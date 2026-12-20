@@ -1,0 +1,58 @@
+[
+  {
+    "id": "py_binary_search_clean",
+    "title": "Python: Binary Search (Clean & Documented)",
+    "language": "Python",
+    "description": "Well-structured iterative binary search with docstring and type hints.",
+    "code": "def binary_search(nums: list[int], target: int) -> int:\n    \"\"\"Return index of target in sorted list nums, or -1 if absent.\"\"\"\n    left = 0\n    right = len(nums) - 1\n\n    while left <= right:\n        mid = left + (right - left) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n\n    return -1\n"
+  },
+  {
+    "id": "py_buggy_smells",
+    "title": "Python: Buggy User Processor (Smells & Edge Cases)",
+    "language": "Python",
+    "description": "Contains mutable default arg, bare except, deep nesting, and potential division by zero.",
+    "code": "def process_scores(items, results=[]):\n    total = 0\n    count = 0\n    for group in items:\n        if group is not None:\n            for row in group:\n                if 'score' in row:\n                    try:\n                        val = int(row['score'])\n                        if val >= 0:\n                            if val <= 100:\n                                results.append(val)\n                                total += val\n                                count += 1\n                    except:\n                        pass\n    avg = total / count\n    return avg, results\n"
+  },
+  {
+    "id": "py_recursive_fib",
+    "title": "Python: Naive Recursive Fibonacci",
+    "language": "Python",
+    "description": "Classic exponential-time recursion ideal for optimization & complexity analysis.",
+    "code": "def fibonacci(n):\n    if n <= 0:\n        return 0\n    if n == 1:\n        return 1\n    return fibonacci(n - 1) + fibonacci(n - 2)\n\n\nif __name__ == '__main__':\n    print([fibonacci(i) for i in range(10)])\n"
+  },
+  {
+    "id": "js_debounce",
+    "title": "JavaScript: Debounce Utility",
+    "language": "JavaScript",
+    "description": "Closure-based debounce helper commonly used for search inputs.",
+    "code": "// Delay invoking fn until wait ms have elapsed since the last call\nfunction debounce(fn, wait) {\n  let timerId = null;\n  return function (...args) {\n    clearTimeout(timerId);\n    timerId = setTimeout(() => {\n      fn.apply(this, args);\n    }, wait);\n  };\n}\n\nexport default debounce;\n"
+  },
+  {
+    "id": "java_two_sum",
+    "title": "Java: Two Sum with HashMap",
+    "language": "Java",
+    "description": "O(n) hash-map lookup solution for Two Sum.",
+    "code": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class TwoSum {\n    public static int[] findPair(int[] nums, int target) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            int complement = target - nums[i];\n            if (seen.containsKey(complement)) {\n                return new int[] { seen.get(complement), i };\n            }\n            seen.put(nums[i], i);\n        }\n        return new int[] {};\n    }\n}\n"
+  },
+  {
+    "id": "cpp_quicksort",
+    "title": "C++: Vector Quicksort",
+    "language": "C++",
+    "description": "Recursive in-place quicksort over std::vector<int>.",
+    "code": "#include <vector>\n#include <utility>\n\nint partitionVec(std::vector<int>& arr, int low, int high) {\n    int pivot = arr[high];\n    int i = low - 1;\n    for (int j = low; j < high; ++j) {\n        if (arr[j] <= pivot) {\n            ++i;\n            std::swap(arr[i], arr[j]);\n        }\n    }\n    std::swap(arr[i + 1], arr[high]);\n    return i + 1;\n}\n\nvoid quickSort(std::vector<int>& arr, int low, int high) {\n    if (low < high) {\n        int p = partitionVec(arr, low, high);\n        quickSort(arr, low, p - 1);\n        quickSort(arr, p + 1, high);\n    }\n}\n"
+  },
+  {
+    "id": "go_http_handler",
+    "title": "Go: JSON Health Check Handler",
+    "language": "Go",
+    "description": "Minimal net/http handler returning structured JSON.",
+    "code": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"net/http\"\n)\n\ntype HealthResponse struct {\n\tStatus string `json:\"status\"`\n}\n\nfunc healthHandler(w http.ResponseWriter, r *http.Request) {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\tjson.NewEncoder(w).Encode(HealthResponse{Status: \"ok\"})\n}\n"
+  },
+  {
+    "id": "sql_window_query",
+    "title": "SQL: Top Customers per Region",
+    "language": "SQL",
+    "description": "CTE with window ranking function over orders.",
+    "code": "-- Rank customers by total completed spend within each region\nWITH ranked_spend AS (\n    SELECT\n        c.region,\n        c.customer_name,\n        SUM(o.amount) AS total_spend,\n        ROW_NUMBER() OVER (PARTITION BY c.region ORDER BY SUM(o.amount) DESC) AS rn\n    FROM customers c\n    INNER JOIN orders o ON o.customer_id = c.id\n    WHERE o.status = 'completed'\n    GROUP BY c.region, c.customer_name\n)\nSELECT region, customer_name, total_spend\nFROM ranked_spend\nWHERE rn <= 3\nORDER BY region, total_spend DESC;\n"
+  }
+]

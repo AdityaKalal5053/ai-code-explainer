@@ -1,0 +1,446 @@
+pattern_id,name,category,kind,language,description,advice,code
+ALG01,Binary Search (Iterative),Searching,algorithm,Python,Divides a sorted array in half each iteration to locate a target in O(log n).,Ensure the input list is sorted before searching; use mid = left + (right - left) // 2.,"def binary_search(nums, target):
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = left + (right - left) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1"
+ALG02,Binary Search (Java),Searching,algorithm,Java,Logarithmic iterative binary search over a sorted int array in Java.,Prevent integer overflow when computing mid via low + (high - low) / 2.,"public static int binarySearch(int[] arr, int target) {
+    int low = 0, high = arr.length - 1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] < target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}"
+ALG03,Binary Search (Go),Searching,algorithm,Go,Iterative binary search over a Go slice returning index or -1.,Prefer Go's standard slices.BinarySearch in production unless custom logic is required.,"func BinarySearch(nums []int, target int) int {
+    low, high := 0, len(nums)-1
+    for low <= high {
+        mid := low + (high-low)/2
+        if nums[mid] == target { return mid }
+        if nums[mid] < target { low = mid + 1 } else { high = mid - 1 }
+    }
+    return -1
+}"
+ALG04,Merge Sort (Divide & Conquer),Sorting,algorithm,Python,Stable O(n log n) recursive divide-and-conquer sorting algorithm.,"Good for guaranteed worst-case O(n log n), though Python's built-in Timsort is faster in practice.","def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    out = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]"
+ALG05,Quicksort (In-Place C++),Sorting,algorithm,C++,In-place recursive Lomuto partition quicksort over std::vector.,Choose randomized or median-of-three pivots to avoid O(n^2) worst case on sorted input.,"int partition(std::vector<int>& a, int lo, int hi) {
+    int pivot = a[hi], i = lo - 1;
+    for (int j = lo; j < hi; ++j)
+        if (a[j] <= pivot) std::swap(a[++i], a[j]);
+    std::swap(a[i + 1], a[hi]);
+    return i + 1;
+}
+void quickSort(std::vector<int>& a, int lo, int hi) {
+    if (lo < hi) { int p = partition(a, lo, hi); quickSort(a, lo, p - 1); quickSort(a, p + 1, hi); }
+}"
+ALG06,Bubble Sort (Quadratic C),Sorting,algorithm,C,Simple nested-loop comparison sort with O(n^2) time complexity.,"Fine for teaching; replace with qsort, merge sort, or Timsort for larger datasets.","void bubble_sort(int arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                int t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t;
+            }
+        }
+    }
+}"
+ALG07,Breadth-First Search (BFS),Graph,algorithm,Python,Queue-based graph traversal guaranteeing shortest path in unweighted graphs.,Always track visited nodes on enqueue to prevent duplicate work or infinite loops.,"from collections import deque
+def bfs(graph, start, goal):
+    q = deque([[start]])
+    seen = {start}
+    while q:
+        path = q.popleft()
+        if path[-1] == goal:
+            return path
+        for nxt in graph.get(path[-1], []):
+            if nxt not in seen:
+                seen.add(nxt)
+                q.append(path + [nxt])
+    return []"
+ALG08,Breadth-First Search (C++),Graph,algorithm,C++,Adjacency-list BFS returning traversal order using std::queue.,Use reserve() on output vectors for large graphs.,"std::vector<int> bfs(const std::vector<std::vector<int>>& adj, int s) {
+    std::vector<bool> vis(adj.size(), false);
+    std::queue<int> q; std::vector<int> order;
+    vis[s] = true; q.push(s);
+    while (!q.empty()) {
+        int u = q.front(); q.pop(); order.push_back(u);
+        for (int v : adj[u]) if (!vis[v]) { vis[v] = true; q.push(v); }
+    }
+    return order;
+}"
+ALG09,Depth-First Search (DFS),Graph,algorithm,Python,Recursive graph/tree exploration visiting branches deeply before backtracking.,Watch Python's recursion limit (~1000) on very deep graphs; use an explicit stack if needed.,"def dfs(graph, node, visited=None):
+    if visited is None:
+        visited = set()
+    visited.add(node)
+    for nxt in graph.get(node, []):
+        if nxt not in visited:
+            dfs(graph, nxt, visited)
+    return visited"
+ALG10,Memoized Fibonacci (DP),Dynamic Programming,algorithm,Python,Top-down dynamic programming using lru_cache to reduce Fibonacci to O(n).,"For very large n, prefer bottom-up iteration to avoid stack overflow and save memory.","from functools import lru_cache
+@lru_cache(maxsize=None)
+def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)"
+ALG11,Bottom-Up Dynamic Programming,Dynamic Programming,algorithm,C++,Iterative DP table avoiding recursive call overhead (climbing stairs / Fibonacci).,Can be space-optimized to O(1) by keeping only the last two states.,"int climbStairs(int n) {
+    if (n <= 2) return n;
+    std::vector<int> dp(n + 1, 0);
+    dp[1] = 1; dp[2] = 2;
+    for (int i = 3; i <= n; ++i) dp[i] = dp[i - 1] + dp[i - 2];
+    return dp[n];
+}"
+ALG12,Kadane's Max Subarray,Dynamic Programming,algorithm,C++,Single-pass O(n) algorithm finding the contiguous subarray with maximum sum.,Handle empty inputs explicitly before indexing element 0.,"int maxSubArray(const std::vector<int>& nums) {
+    int best = nums[0], cur = nums[0];
+    for (size_t i = 1; i < nums.size(); ++i) {
+        cur = std::max(nums[i], cur + nums[i]);
+        best = std::max(best, cur);
+    }
+    return best;
+}"
+ALG13,Two Sum Hash Map Lookup,Hashing,algorithm,Java,Uses a HashMap to turn an O(n^2) pair search into O(n) time.,Check whether duplicate values are allowed before overwriting map entries.,"public int[] twoSum(int[] nums, int target) {
+    Map<Integer, Integer> seen = new HashMap<>();
+    for (int i = 0; i < nums.length; i++) {
+        int need = target - nums[i];
+        if (seen.containsKey(need)) return new int[]{seen.get(need), i};
+        seen.put(nums[i], i);
+    }
+    return new int[]{};
+}"
+ALG14,Two Pointers Palindrome Check,Strings,algorithm,JavaScript,Compares characters inward from both ends in O(n) time and O(1) extra index pointers.,Normalize casing and strip punctuation consistently before comparing.,"function isPalindrome(s) {
+  const clean = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  let l = 0, r = clean.length - 1;
+  while (l < r) {
+    if (clean[l] !== clean[r]) return false;
+    l++; r--;
+  }
+  return true;
+}"
+ALG15,Euclidean GCD,Math,algorithm,C,"Computes greatest common divisor in O(log min(a, b)) time.",Take absolute values if negative integers may be passed.,"int gcd(int a, int b) {
+    while (b != 0) {
+        int r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}"
+ALG16,Frequency Counter Pattern,Hashing,algorithm,Python,Counts element or word frequencies cleanly using collections.Counter.,Normalize case and filter stop words early for NLP tasks.,"from collections import Counter
+import re
+def word_counts(text, k=5):
+    words = re.findall(r'[a-z]+', text.lower())
+    return Counter(words).most_common(k)"
+ALG17,Anagram Grouping,Hashing,algorithm,Python,Groups strings sharing canonical sorted-character keys.,"For long strings over a fixed alphabet, a 26-count tuple key avoids sorting overhead.","def group_anagrams(words):
+    groups = {}
+    for w in words:
+        key = ''.join(sorted(w.lower()))
+        groups.setdefault(key, []).append(w)
+    return list(groups.values())"
+ALG18,Prime Trial Division,Math,algorithm,Java,Checks primality by testing divisors up to sqrt(n).,"For many queries up to N, use the Sieve of Eratosthenes instead.","public boolean isPrime(int n) {
+    if (n <= 1) return false;
+    for (int d = 2; d * d <= n; d++)
+        if (n % d == 0) return false;
+    return true;
+}"
+DS01,LRU Cache (OrderedDict),Caching,data_structure,Python,O(1) get/put cache evicting the least recently used entry.,Always validate capacity > 0 before storing entries.,"from collections import OrderedDict
+class LRUCache:
+    def __init__(self, capacity):
+        self.cap = capacity
+        self.od = OrderedDict()
+    def get(self, k):
+        if k not in self.od: return -1
+        self.od.move_to_end(k)
+        return self.od[k]
+    def put(self, k, v):
+        self.od[k] = v
+        self.od.move_to_end(k)
+        if len(self.od) > self.cap: self.od.popitem(last=False)"
+DS02,Balanced Bracket Stack,Stack,data_structure,Java,Uses a LIFO stack (ArrayDeque) to validate matched parentheses/brackets.,Prefer ArrayDeque over legacy synchronized java.util.Stack.,"Deque<Character> st = new ArrayDeque<>();
+for (char ch : expr.toCharArray()) {
+    if (ch == '(' || ch == '[') st.push(ch);
+    else if (ch == ')' || ch == ']') {
+        if (st.isEmpty()) return false;
+        st.pop();
+    }
+}
+return st.isEmpty();"
+DS03,Singly Linked List Node (C),Linked List,data_structure,C,Manual heap allocation and head insertion for a C linked list.,Always check malloc() return value and free all nodes on teardown.,"typedef struct Node { int val; struct Node* next; } Node;
+Node* push_front(Node* head, int v) {
+    Node* n = malloc(sizeof(Node));
+    if (!n) return head;
+    n->val = v; n->next = head;
+    return n;
+}"
+DS04,RAII Smart Pointer List (C++),Memory Management,data_structure,C++,Uses std::unique_ptr to guarantee leak-free ownership of linked nodes.,Prefer smart pointers over raw new/delete in modern C++.,"struct Node {
+    int value;
+    std::unique_ptr<Node> next;
+    explicit Node(int v) : value(v), next(nullptr) {}
+};"
+DS05,Generic Typed Stack,Stack,data_structure,TypeScript,Generic LIFO stack preserving strict element typing.,Return T | undefined from pop/peek to surface empty-stack handling at compile time.,"export class Stack<T> {
+  private items: T[] = [];
+  push(item: T): void { this.items.push(item); }
+  pop(): T | undefined { return this.items.pop(); }
+  peek(): T | undefined { return this.items[this.items.length - 1]; }
+}"
+PAT01,Debounce Closure,UI / Async,pattern,JavaScript,Delays invoking a callback until calls stop arriving for wait ms.,Essential for search inputs and resize handlers to cut unnecessary API calls.,"function debounce(fn, wait) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), wait);
+  };
+}"
+PAT02,Throttle Utility,UI / Async,pattern,JavaScript,Ensures a callback executes at most once within each limitMs window.,Ideal for scroll/mousemove events where steady updates matter.,"function throttle(fn, limitMs) {
+  let last = 0;
+  return (...args) => {
+    const now = Date.now();
+    if (now - last >= limitMs) { last = now; return fn(...args); }
+  };
+}"
+PAT03,Event Emitter (Pub-Sub),Architecture,pattern,JavaScript,Decouples publishers from subscribers via a Map of event listeners.,Add an off()/unsubscribe method in long-lived apps to prevent memory leaks.,"class EventEmitter {
+  constructor() { this.map = new Map(); }
+  on(evt, cb) { this.map.set(evt, [...(this.map.get(evt) || []), cb]); }
+  emit(evt, data) { (this.map.get(evt) || []).forEach(cb => cb(data)); }
+}"
+PAT04,Memoization Decorator/Wrapper,Caching,pattern,JavaScript,Caches pure function outputs keyed by serialized arguments.,Only memoize pure functions and bound cache size to avoid unbounded memory growth.,"function memoize(fn) {
+  const cache = new Map();
+  return (...args) => {
+    const k = JSON.stringify(args);
+    if (cache.has(k)) return cache.get(k);
+    const v = fn(...args); cache.set(k, v); return v;
+  };
+}"
+PAT05,Builder Pattern,OOP,pattern,Java,Constructs immutable configuration objects step-by-step via fluent setters.,Great when a constructor would otherwise require many optional parameters.,"public static class Builder {
+    private String host = ""localhost"";
+    private int timeout = 3000;
+    public Builder host(String h) { this.host = h; return this; }
+    public Builder timeout(int t) { this.timeout = t; return this; }
+    public Config build() { return new Config(this); }
+}"
+PAT06,Double-Checked Locking Singleton,Concurrency,pattern,Java,Lazy thread-safe singleton using volatile and synchronized block.,Often simpler in Java to use an enum singleton or dependency injection.,"public static Logger getInstance() {
+    if (instance == null) {
+        synchronized (Logger.class) {
+            if (instance == null) instance = new Logger();
+        }
+    }
+    return instance;
+}"
+PAT07,Exponential Backoff Retry,Resilience,pattern,Python,Retries transient failures with exponentially increasing wait times.,Add jitter and retry only idempotent/transient errors (e.g. 429/503).,"import time
+def retry(fn, attempts=3, base_delay=0.5):
+    for i in range(attempts):
+        try:
+            return fn()
+        except RuntimeError:
+            if i == attempts - 1: raise
+            time.sleep(base_delay * (2 ** i))"
+PAT08,Context Manager File I/O,I/O Safety,pattern,Python,"Safely opens, reads, and automatically closes files using 'with'.",Specify encoding='utf-8' explicitly for cross-platform reliability on Windows.,"from pathlib import Path
+def read_text_safe(path):
+    with Path(path).open('r', encoding='utf-8') as f:
+        return f.read()"
+PAT09,Go JSON HTTP Handler,Web API,pattern,Go,Standard net/http handler encoding a typed struct as JSON.,Always set Content-Type header before writing body and check Encode errors.,"func healthHandler(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set(""Content-Type"", ""application/json"")
+    _ = json.NewEncoder(w).Encode(map[string]string{""status"": ""ok""})
+}"
+PAT10,Go Mutex-Protected Counter,Concurrency,pattern,Go,Guards shared mutable state with sync.Mutex and defer Unlock.,Use defer c.mu.Unlock() right after Lock() to prevent deadlocks on early returns.,"type Counter struct { mu sync.Mutex; val int }
+func (c *Counter) Inc() {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    c.val++
+}"
+PAT11,Go Worker Channel,Concurrency,pattern,Go,Processes jobs from a receive-only channel and emits results.,Ensure the sender closes the jobs channel so the range loop terminates cleanly.,"func worker(jobs <-chan int, out chan<- int) {
+    for j := range jobs {
+        out <- j * j
+    }
+}"
+PAT12,Async Fetch with Error Guard,Web API,pattern,JavaScript,Async/await HTTP fetch checking response.ok before parsing JSON.,Remember fetch() does not reject on HTTP 4xx/5xx—always check response.ok.,"async function fetchJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return await res.json();
+}"
+PAT13,SQL Window Ranking (CTE),SQL,pattern,SQL,Uses a Common Table Expression with ROW_NUMBER() for top-N-per-group queries.,Index join/partition columns for large analytical tables.,"WITH ranked AS (
+  SELECT user_id, amount, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY amount DESC) AS rn
+  FROM orders
+)
+SELECT user_id, amount FROM ranked WHERE rn <= 3;"
+PAT14,SQL Aggregated Left Join,SQL,pattern,SQL,Aggregates metrics per group with HAVING filter over a LEFT JOIN.,Use COUNT(right.id) instead of COUNT(*) to exclude unmatched NULL rows.,"SELECT d.name, COUNT(e.id) AS cnt, AVG(e.salary) AS avg_sal
+FROM departments d LEFT JOIN employees e ON e.dept_id = d.id
+GROUP BY d.name HAVING COUNT(e.id) >= 5;"
+PAT15,Responsive CSS Grid Layout,Frontend,pattern,HTML/CSS,Auto-fitting responsive multi-column card grid using modern CSS Grid.,Combine minmax() with auto-fit for fluid layouts without brittle media queries.,".grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+}"
+ANTI01,Naive Exponential Recursion,Performance,anti_pattern,Python,Recomputes overlapping subproblems exponentially — O(2^n) time complexity.,Add memoization (@lru_cache) or rewrite as an iterative O(n) loop.,"def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)"
+ANTI02,Mutable Default Argument,Bug Risk,anti_pattern,Python,Default list/dict argument is evaluated once and shared across all calls.,Default to None and create a new list/dict inside the function body.,"def add_item(item, bucket=[]):
+    bucket.append(item)
+    return bucket"
+ANTI03,Bare Except Swallowing Errors,Reliability,anti_pattern,Python,Catches every exception silently—including KeyboardInterrupt—hiding root causes.,Catch specific exception types and log or handle them meaningfully.,"try:
+    val = int(raw)
+except:
+    pass"
+ANTI04,Deeply Nested Arrow Code,Maintainability,anti_pattern,Python,Excessive nested loops and conditionals raise cognitive complexity sharply.,"Use guard clauses, early returns, and focused helper functions.","def process(items):
+    out = []
+    for g in items:
+        if g:
+            for row in g:
+                if 'score' in row:
+                    if row['score'] >= 0:
+                        if row['score'] <= 100:
+                            out.append(row['score'])
+    return out"
+ANTI05,Unchecked Division by Zero,Bug Risk,anti_pattern,Python,Computes an average without guarding against an empty collection (ZeroDivisionError).,Guard with `if not values: return 0.0` before dividing by len(values).,"def average(values):
+    total = 0
+    count = 0
+    for v in values:
+        total += v
+        count += 1
+    return total / count"
+ANTI06,Unsafe Dynamic Execution (eval/exec),Security,anti_pattern,Python,Executing dynamic strings allows arbitrary code injection if input is untrusted.,Use ast.literal_eval for data literals or explicit dispatch tables.,"def run_expr(user_input):
+    return eval(user_input)"
+ANTI07,SQL Wildcard SELECT *,Performance,anti_pattern,SQL,"Fetches all columns indiscriminately, hurting network I/O and index coverage.",List only the specific columns your query or application requires.,SELECT * FROM orders WHERE status = 'pending';
+ANTI08,SQL String Concatenation Risk,Security,anti_pattern,Python,Interpolating user input directly into SQL queries creates SQL injection risk.,Always use parameterized queries (placeholders) via your DB driver.,"def get_user(cursor, name):
+    query = f""SELECT id, email FROM users WHERE name = '{name}'""
+    cursor.execute(query)
+    return cursor.fetchall()"
+ANTI09,Unclosed File Handle,Resource Leak,anti_pattern,Python,Opening a file without a context manager risks leaking descriptors on exceptions.,"Use `with open(path, encoding='utf-8') as f:`.","def read_data(path):
+    f = open(path, 'r')
+    data = f.read()
+    return data"
+ANTI10,Missing Null / Bounds Check (C),Memory Safety,anti_pattern,C,Allocating heap memory without verifying non-NULL or checking length bounds.,Always validate malloc return values and array bounds before dereferencing.,"int* make_buf(int n) {
+    int* p = malloc(n * sizeof(int));
+    p[0] = 42;
+    return p;
+}"
+ANTI11,Swallowed Error in Go,Reliability,anti_pattern,Go,Discarding returned error values masks I/O and parsing failures silently.,Explicitly inspect `if err != nil { return err }` or log with context.,"func load(path string) []byte {
+    b, _ := os.ReadFile(path)
+    return b
+}"
+ANTI12,Inline DOM HTML Injection Risk,Security,anti_pattern,JavaScript,Writing untrusted strings into innerHTML enables Cross-Site Scripting (XSS).,Use textContent or sanitize HTML strictly before rendering.,"function showComment(el, text) {
+  el.innerHTML = '<div>' + text + '</div>';
+}"
+ANTI13,Inline CSS Style Sprawl,Maintainability,anti_pattern,HTML/CSS,Hardcoding inline style attributes duplicates design rules and breaks theming.,Extract styles into reusable CSS classes or custom properties.,"<div style=""color:#111;background:#eee;padding:12px;margin:8px;"">Notice</div>"
+ANTI14,O(n^2) Duplicate Lookup Loop,Performance,anti_pattern,Python,Using nested loops or `x in list` inside a loop produces quadratic runtime.,Convert membership lookups to a `set` or `dict` for O(1) average lookup.,"def find_duplicates(items):
+    dups = []
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            if items[i] == items[j] and items[i] not in dups:
+                dups.append(items[i])
+    return dups"
+ANTI15,Loop String Concatenation,Performance,anti_pattern,Python,Repeatedly using `+=` on strings in a loop causes extra allocations.,Accumulate pieces in a list and finish with `''.join(parts)`.,"def join_words(words):
+    result = ''
+    for w in words:
+        result = result + w + ' '
+    return result"
+ANTI16,Unchecked Array Index (Java),Bug Risk,anti_pattern,Java,Looping with `<= arr.length` triggers ArrayIndexOutOfBoundsException.,Use strict `< arr.length` or enhanced for-each loops.,"int sum = 0;
+for (int i = 0; i <= arr.length; i++) {
+    sum += arr[i];
+}"
+UTIL01,CSV DictReader Aggregation,Data Processing,pattern,Python,Streams CSV rows as dictionaries and aggregates a numeric column safely.,Handle malformed numeric values explicitly when ingesting external CSVs.,"import csv
+def sum_column(path, col):
+    total = 0.0
+    with open(path, encoding='utf-8') as f:
+        for row in csv.DictReader(f):
+            total += float(row.get(col, 0))
+    return total"
+UTIL02,Python Dataclass Entity,OOP,pattern,Python,Concise immutable or stateful domain model using @dataclass.,Consider frozen=True for value objects to make instances hashable and safer.,"from dataclasses import dataclass
+@dataclass
+class Account:
+    owner: str
+    balance: float = 0.0
+    def deposit(self, amt: float) -> None:
+        if amt <= 0: raise ValueError('Positive only')
+        self.balance += amt"
+UTIL03,Matrix Transpose Comprehension,Data Processing,pattern,Python,Swaps rows and columns of a 2D matrix with a nested list comprehension.,Check for empty or ragged matrices before transposing.,"def transpose(matrix):
+    if not matrix: return []
+    return [[row[i] for row in matrix] for i in range(len(matrix[0]))]"
+UTIL04,Recursive Array Flatten,Recursion,algorithm,JavaScript,Recursively flattens arbitrarily nested arrays into a single flat list.,Modern JS provides Array.prototype.flat(Infinity) natively.,"function flatten(arr) {
+  const out = [];
+  for (const el of arr) {
+    if (Array.isArray(el)) out.push(...flatten(el));
+    else out.push(el);
+  }
+  return out;
+}"
+UTIL05,Chunk List Utility,Arrays,pattern,JavaScript,Splits a flat list into fixed-size batches using Array.slice.,Guard against size <= 0 to prevent an infinite loop.,"function chunk(items, size) {
+  if (size <= 0) throw new Error('Invalid size');
+  const out = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}"
+UTIL06,Parallel Promise.all Fetch,Async / Web,pattern,JavaScript,Dispatches independent HTTP requests concurrently instead of sequentially.,Use Promise.allSettled when partial failures should not abort the whole batch.,"async function loadAll(urls) {
+  return Promise.all(urls.map(u => fetch(u).then(r => r.json())));
+}"
+UTIL07,Java Streams Filter/Map/Sort,Functional,pattern,Java,"Declarative pipeline filtering nulls, normalizing strings, and sorting.",Keep stream lambdas side-effect-free for clarity and safety.,"List<String> out = names.stream()
+    .filter(s -> s != null && !s.isBlank())
+    .map(s -> s.trim().toUpperCase())
+    .sorted()
+    .collect(Collectors.toList());"
+UTIL08,Go Explicit Error Wrapping,Error Handling,pattern,Go,"Parses input and validates domain bounds with idiomatic (value, error) returns.","Wrap errors with fmt.Errorf('...: %w', err) to preserve error inspection.","func ParsePort(raw string) (int, error) {
+    p, err := strconv.Atoi(raw)
+    if err != nil { return 0, err }
+    if p < 1 || p > 65535 { return 0, errors.New(""invalid port"") }
+    return p, nil
+}"
+UTIL09,C++ Generic Template Function,Generics,pattern,C++,Type-generic maximum helper leveraging STL std::max_element.,Guard empty containers before dereferencing iterators.,"template <typename T>
+T maxVal(const std::vector<T>& v) {
+    if (v.empty()) throw std::invalid_argument(""empty"");
+    return *std::max_element(v.begin(), v.end());
+}"
+UTIL10,C Two-Pointer Array Reverse,Arrays,algorithm,C,Reverses an integer array in-place in O(n) time and O(1) space.,Verify pointer is non-NULL and length >= 0 at API boundaries.,"void reverse(int* arr, int n) {
+    for (int i = 0, j = n - 1; i < j; i++, j--) {
+        int t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+}"
+UTIL11,Rust Result & Option Matching,Error Handling,pattern,Rust,"Explicitly maps parse errors and validates positive bounds via Result<T, E>.",Prefer returning Result over unwrap() in library and user-facing code.,"pub fn parse_pos(s: &str) -> Result<u32, String> {
+    let v: i32 = s.trim().parse().map_err(|e| format!(""{e}""))?;
+    if v <= 0 { Err(""must be > 0"".into()) } else { Ok(v as u32) }
+}"
+UTIL12,Input Validation Filter,Validation,pattern,Python,"Safely trims, validates digits, and filters positive integer inputs.",Watch negative numbers or Unicode digits if strict ASCII integers are required.,"def parse_positives(items):
+    out = []
+    for x in items:
+        s = x.strip()
+        if s.isdigit() and int(s) > 0:
+            out.append(int(s))
+    return out"
+UTIL13,SQL CASE Tier Classification,SQL,pattern,SQL,Categorizes numeric values into human-readable tiers directly in SQL.,Keep CASE branches ordered from highest/most specific to catch-all ELSE.,"SELECT id, amount,
+  CASE WHEN amount >= 500 THEN 'High' WHEN amount >= 100 THEN 'Medium' ELSE 'Low' END AS tier
+FROM orders;"
+UTIL14,HTML Accessible Form,Frontend,pattern,HTML/CSS,Semantic form pairing explicit <label for> bindings with native validation.,Always pair server-side validation with HTML5 input constraints.,"<form method=""post"" action=""/submit"">
+  <label for=""email"">Email</label>
+  <input id=""email"" type=""email"" required />
+  <button type=""submit"">Submit</button>
+</form>"
+UTIL15,C File Line Counter,I/O Safety,pattern,C,Counts newline characters from a file stream and closes the handle.,Check fopen() for NULL before reading and always call fclose().,"int count_lines(const char* path) {
+    FILE* fp = fopen(path, ""r"");
+    if (!fp) return -1;
+    int ch, n = 0;
+    while ((ch = fgetc(fp)) != EOF) if (ch == '\n') n++;
+    fclose(fp);
+    return n;
+}"
+UTIL16,Iterative Fibonacci (O(1) Space),Dynamic Programming,algorithm,Java,Computes Fibonacci numbers in O(n) time and O(1) auxiliary space.,Use BigInteger for n > 92 in Java to avoid 64-bit signed long overflow.,"public long fib(int n) {
+    if (n <= 1) return n;
+    long a = 0, b = 1;
+    for (int i = 2; i <= n; i++) { long c = a + b; a = b; b = c; }
+    return b;
+}"
+UTIL17,TypeScript Result Discriminated Union,Error Handling,pattern,TypeScript,Models success/failure explicitly via tagged union types instead of exceptions.,Enables exhaustive compile-time narrowing on `result.ok`.,"type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E };
+function unwrapOr<T>(r: Result<T>, fb: T): T { return r.ok ? r.value : fb; }"
+UTIL18,SQL Filtered Partial Index,Database,pattern,SQL,Creates a composite partial index targeting active non-cancelled rows.,Partial indexes reduce write overhead and storage size for skewed statuses.,"CREATE INDEX idx_orders_active ON orders (customer_id, created_at DESC) WHERE status <> 'cancelled';"

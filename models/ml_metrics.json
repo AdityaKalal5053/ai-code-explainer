@@ -1,0 +1,295 @@
+{
+  "trained_at": "2026-12-20T06:46:54.964847+00:00",
+  "dataset_path": "data/code_dataset.csv",
+  "language_classifier": {
+    "selected_model": "CalibratedLinearSVC",
+    "classes": [
+      "C",
+      "C++",
+      "Go",
+      "HTML/CSS",
+      "Java",
+      "JavaScript",
+      "Python",
+      "Rust",
+      "SQL",
+      "TypeScript"
+    ],
+    "cv_comparison": {
+      "LogisticRegression": {
+        "cv_macro_f1_mean": 0.856,
+        "cv_macro_f1_std": 0.0542
+      },
+      "CalibratedLinearSVC": {
+        "cv_macro_f1_mean": 0.8808,
+        "cv_macro_f1_std": 0.0882
+      },
+      "ComplementNB": {
+        "cv_macro_f1_mean": 0.7384,
+        "cv_macro_f1_std": 0.1127
+      }
+    },
+    "split_method": "StratifiedGroupKFold (4-fold hold-out = 25%, grouped by archetype_id)",
+    "train_samples": 900,
+    "test_samples": 300,
+    "total_samples": 1200,
+    "holdout_accuracy": 1.0,
+    "holdout_macro_f1": 1.0,
+    "confusion_matrix": [
+      [
+        30,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        30,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        30,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30
+      ]
+    ],
+    "classification_report": {
+      "C": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "C++": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "Go": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "HTML/CSS": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "Java": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "JavaScript": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "Python": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "Rust": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "SQL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "TypeScript": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 300.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 300.0
+      }
+    }
+  },
+  "quality_estimator": {
+    "selected_model": "GradientBoostingRegressor",
+    "feature_names": [
+      "sloc",
+      "comment_ratio",
+      "cyclomatic_complexity",
+      "max_nesting_depth",
+      "avg_line_length",
+      "max_line_length",
+      "long_line_ratio",
+      "duplicate_line_ratio",
+      "unique_token_ratio",
+      "function_count",
+      "loop_count",
+      "smell_count",
+      "bare_except_count",
+      "mutable_default_count",
+      "has_syntax_error"
+    ],
+    "cv_comparison": {
+      "Ridge": {
+        "cv_mae": 3.7311,
+        "cv_r2": 0.8486
+      },
+      "RandomForestRegressor": {
+        "cv_mae": 2.785,
+        "cv_r2": 0.817
+      },
+      "GradientBoostingRegressor": {
+        "cv_mae": 2.6385,
+        "cv_r2": 0.8509
+      }
+    },
+    "split_method": "GroupKFold (4-fold hold-out = 25%, grouped by archetype_id)",
+    "train_samples": 900,
+    "test_samples": 300,
+    "total_samples": 1200,
+    "holdout_mae": 2.1537,
+    "holdout_rmse": 3.58,
+    "holdout_r2": 0.9162,
+    "feature_importances": {
+      "sloc": 0.0502,
+      "comment_ratio": 0.0913,
+      "cyclomatic_complexity": 0.1891,
+      "max_nesting_depth": 0.2861,
+      "avg_line_length": 0.0108,
+      "max_line_length": 0.0084,
+      "long_line_ratio": 0.0012,
+      "duplicate_line_ratio": 0.0374,
+      "unique_token_ratio": 0.0048,
+      "function_count": 0.001,
+      "loop_count": 0.0018,
+      "smell_count": 0.042,
+      "bare_except_count": 0.0,
+      "mutable_default_count": 0.0,
+      "has_syntax_error": 0.2758
+    },
+    "target_note": "Quality targets are computed via the documented deterministic engineering rubric (Maintainability Index / complexity proxy, documentation ratio, nesting, smells). The ML regressor approximates and generalizes this rubric from structural features."
+  }
+}

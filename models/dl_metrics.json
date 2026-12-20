@@ -1,0 +1,12 @@
+{
+  "model_name": "microsoft/unixcoder-base-nine",
+  "built_at": "2026-12-20T06:53:49.010314+00:00",
+  "pattern_count": 72,
+  "concept_count": 16,
+  "embedding_dim": 768,
+  "max_token_count_in_corpus": 164,
+  "cpu_model_load_seconds": 327.39,
+  "corpus_embed_seconds": 7.88,
+  "single_snippet_inference_ms": 131.74,
+  "hf_home": "D:\\hf_cache"
+}
