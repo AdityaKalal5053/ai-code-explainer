@@ -35,3 +35,35 @@ def test_get_settings_uses_default_when_hf_home_unset(monkeypatch):
     monkeypatch.delenv("HF_HOME", raising=False)
     monkeypatch.setattr(config, "default_hf_home", lambda: "/fallback/hf")
     assert config.get_settings().hf_home == "/fallback/hf"
+
+
+def test_resolve_enable_runtime_dl_matrix():
+    # Auto follows installed DL package availability
+    assert config.resolve_enable_runtime_dl("auto", deps_available=True) is True
+    assert config.resolve_enable_runtime_dl("auto", deps_available=False) is False
+    assert config.resolve_enable_runtime_dl("", deps_available=True) is True
+    assert config.resolve_enable_runtime_dl(None, deps_available=False) is False
+
+    # Explicit false always disables (Cloud-Lite override)
+    assert config.resolve_enable_runtime_dl("false", deps_available=True) is False
+    assert config.resolve_enable_runtime_dl("0", deps_available=True) is False
+    assert config.resolve_enable_runtime_dl("off", deps_available=True) is False
+
+    # Explicit true still requires optional dependencies to be installed
+    assert config.resolve_enable_runtime_dl("true", deps_available=True) is True
+    assert config.resolve_enable_runtime_dl("true", deps_available=False) is False
+
+    # Unknown values fail closed
+    assert config.resolve_enable_runtime_dl("maybe", deps_available=True) is False
+
+
+def test_get_settings_honors_enable_runtime_dl_override(monkeypatch):
+    monkeypatch.setenv("ENABLE_RUNTIME_DL", "false")
+    assert config.get_settings().enable_runtime_dl is False
+
+    monkeypatch.setenv("ENABLE_RUNTIME_DL", "auto")
+    monkeypatch.setattr(config, "has_dl_dependencies", lambda: False)
+    assert config.get_settings().enable_runtime_dl is False
+
+    monkeypatch.setattr(config, "has_dl_dependencies", lambda: True)
+    assert config.get_settings().enable_runtime_dl is True

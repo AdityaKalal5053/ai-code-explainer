@@ -11,7 +11,7 @@ import streamlit as st
 from src.config import DATA_DIR, GEMINI_MODEL_OPTIONS, MODELS_DIR, AppSettings, get_settings
 from src.dl_engine import DLEngine
 from src.genai_engine import GenAIEngine
-from src.ml_engine import MLEngine
+from src.ml_engine import MLEngine, MLEngineError
 from src.repository import HistoryRepository, build_repository
 
 CUSTOM_CSS = """
@@ -83,17 +83,21 @@ def get_active_settings() -> AppSettings:
 def get_ml_engine() -> MLEngine:
     engine = MLEngine(models_dir=MODELS_DIR)
     if engine.is_ready():
-        engine.load()
+        try:
+            engine.load()
+        except MLEngineError as exc:
+            engine.load_error = str(exc)  # type: ignore[attr-defined]
     return engine
 
 
 @st.cache_resource(show_spinner=False)
-def get_dl_engine(model_name: str, hf_home: str) -> DLEngine:
+def get_dl_engine(model_name: str, hf_home: str, enable_runtime_dl: bool = False) -> DLEngine:
     return DLEngine(
         model_name=model_name,
         models_dir=MODELS_DIR,
         data_dir=DATA_DIR,
         hf_home=hf_home,
+        runtime_enabled=enable_runtime_dl,
     )
 
 
@@ -110,6 +114,7 @@ def _cached_repository(supabase_url: str, supabase_key: str, db_path_str: str, f
         max_code_chars=20000,
         max_code_lines=600,
         local_db_path=Path(db_path_str),
+        enable_runtime_dl=False,
     )
     return build_repository(settings)
 
@@ -150,14 +155,26 @@ def render_sidebar_status() -> AppSettings:
         settings = get_active_settings()
         ml = get_ml_engine()
         repo = get_repository(settings)
-        dl = get_dl_engine(settings.unixcoder_model, settings.hf_home)
+        dl = get_dl_engine(settings.unixcoder_model, settings.hf_home, settings.enable_runtime_dl)
 
-        ml_pill = '<span class="status-pill pill-green">ML Ready</span>' if ml.is_ready() else '<span class="status-pill pill-red">ML Missing</span>'
-        dl_pill = '<span class="status-pill pill-green">DL Index Ready</span>' if dl.is_index_ready() else '<span class="status-pill pill-amber">DL Pending</span>'
+        ml_load_error = getattr(ml, "load_error", None)
+        if ml_load_error:
+            ml_pill = '<span class="status-pill pill-red">ML Load Error</span>'
+        elif ml.is_ready():
+            ml_pill = '<span class="status-pill pill-green">ML Ready</span>'
+        else:
+            ml_pill = '<span class="status-pill pill-red">ML Missing</span>'
+
+        dl_label, dl_color, dl_detail = dl.get_status()
+        dl_pill = f'<span class="status-pill pill-{dl_color}">{dl_label}</span>'
         gen_pill = '<span class="status-pill pill-green">Gemini Active</span>' if settings.gemini_configured else '<span class="status-pill pill-amber">Gemini Offline</span>'
         db_pill = f'<span class="status-pill pill-blue">{repo.backend_name}</span>' if repo.is_cloud else f'<span class="status-pill pill-gray">{repo.backend_name}</span>'
 
         st.markdown(f"{ml_pill}{dl_pill}{gen_pill}<br>{db_pill}", unsafe_allow_html=True)
+        if ml_load_error:
+            st.caption(ml_load_error)
+        if not dl.is_runtime_available():
+            st.caption(dl_detail)
         if not repo.is_cloud:
             st.caption(repo.status_detail)
 

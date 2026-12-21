@@ -2,3 +2,6 @@
 pytest>=8.2,<9.0
 ruff>=0.6,<1.0
 black>=24.8,<27.0
+
+# Optional: to run slow local UniXcoder tests (tests/integration/test_dl_engine.py),
+# also install CPU-only PyTorch and requirements-dl.txt.

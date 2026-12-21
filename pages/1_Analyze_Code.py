@@ -87,9 +87,24 @@ with c_opt3:
         options=["beginner", "developer"],
         format_func=lambda m: "Beginner-Friendly" if m == "beginner" else "Developer",
     )
+dl_status_engine = get_dl_engine(
+    settings.unixcoder_model, settings.hf_home, settings.enable_runtime_dl
+)
+dl_runtime_ok = dl_status_engine.is_runtime_available()
+dl_ready = dl_runtime_ok and dl_status_engine.is_index_ready()
+
 with c_opt4:
     st.markdown("<div style='height:0.35rem'></div>", unsafe_allow_html=True)
-    run_dl = st.checkbox("Run DL (UniXcoder)", value=True, help="Pretrained CPU embeddings (~0.5–1.5s)")
+    run_dl = st.checkbox(
+        "Run DL (UniXcoder)",
+        value=dl_ready,
+        disabled=not dl_ready,
+        help=(
+            "Pretrained CPU embeddings (~0.5–1.5s warm)."
+            if dl_ready
+            else dl_status_engine.get_status()[2]
+        ),
+    )
     run_genai = st.checkbox(
         "Run GenAI (Gemini)",
         value=settings.gemini_configured,
@@ -97,10 +112,21 @@ with c_opt4:
         help="Requires GEMINI_API_KEY in .env or sidebar.",
     )
 
-if not settings.gemini_configured:
+if not dl_runtime_ok:
     st.caption(
-        "Gemini API key not configured — **Offline Mode** is active. Local Static AST, ML, DL, History, "
-        "Dashboard & PDF Export run completely offline."
+        "Cloud-Lite mode: **UniXcoder runtime DL** is disabled in this environment "
+        "(Static AST, ML Language Detection, ML Quality Scoring, History, Dashboard & PDF Export "
+        "remain active). Install `requirements-dl.txt` locally for full DL embeddings."
+    )
+if not settings.gemini_configured:
+    dl_offline_note = (
+        ", along with local **UniXcoder DL**."
+        if dl_runtime_ok
+        else " (optional **UniXcoder DL** is local-only and disabled in Cloud-Lite mode)."
+    )
+    st.caption(
+        "Gemini API key not configured — **Offline Mode** is active. Static AST, ML, History, "
+        f"Dashboard & PDF Export run completely offline{dl_offline_note}"
     )
 
 analyze_clicked = st.button("Run Analysis", type="primary", use_container_width=True)
@@ -117,7 +143,8 @@ if analyze_clicked:
             st.warning(warn)
 
         ml_engine = get_ml_engine()
-        dl_engine = get_dl_engine(settings.unixcoder_model, settings.hf_home) if run_dl else None
+        effective_run_dl = bool(run_dl and dl_ready)
+        dl_engine = dl_status_engine if effective_run_dl else None
         genai_engine = get_genai_engine(settings) if run_genai else None
         orchestrator = AnalysisOrchestrator(
             ml_engine=ml_engine,
@@ -131,7 +158,7 @@ if analyze_clicked:
                 language_override=lang_override,
                 learning_mode=learning_mode,
                 title=title_input or None,
-                run_dl=run_dl,
+                run_dl=effective_run_dl,
                 run_genai=run_genai,
             )
 
@@ -287,7 +314,20 @@ if result is not None:
     # Tab 1: DL Insights
     with tabs[1]:
         if result.dl_insights is None:
-            st.info("Deep Learning analysis was skipped for this run. Enable **Run DL (UniXcoder)** above and re-run.")
+            if not dl_runtime_ok:
+                st.info(
+                    "**UniXcoder semantic analysis is unavailable in Cloud-Lite mode.**\n\n"
+                    f"{dl_status_engine.runtime_unavailable_reason()}\n\n"
+                    "You can still browse the curated reference pattern corpus on the "
+                    "**Semantic Compare** page without PyTorch or transformers."
+                )
+            elif not dl_status_engine.is_index_ready():
+                st.info(
+                    "Deep Learning pattern index is not built yet. "
+                    "Run `python scripts/build_pattern_index.py` locally to enable UniXcoder matching."
+                )
+            else:
+                st.info("Deep Learning analysis was skipped for this run. Enable **Run DL (UniXcoder)** above and re-run.")
         else:
             dl = result.dl_insights
             if not dl.is_native_language:

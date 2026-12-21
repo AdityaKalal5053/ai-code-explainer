@@ -1,0 +1,14 @@
+# Optional local Deep Learning dependencies for `microsoft/unixcoder-base-nine`.
+# NOT installed by default in Cloud-Lite / Streamlit Community Cloud deployments
+# to stay within free-tier build size and RAM limits.
+#
+# Recommended local CPU-only installation (Python 3.11) — install PyTorch CPU
+# wheel FIRST to avoid large CUDA downloads:
+#   python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   python -m pip install -r requirements-dl.txt
+#
+# Then build the local pattern embedding index once:
+#   python scripts/build_pattern_index.py
+
+torch>=2.3,<3.0
+transformers>=4.44,<5.0

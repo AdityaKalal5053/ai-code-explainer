@@ -38,6 +38,7 @@ data/local_history.db-wal
 data/local_history.db-shm
 .hf_cache/
 hf_cache/
+models/pattern_embeddings.npz
 *.tmp
 *.log
 

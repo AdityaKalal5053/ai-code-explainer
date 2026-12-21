@@ -102,8 +102,12 @@ with tab_conv:
                         else:
                             st.warning(f"Converted Python syntax check failed: {syn_err}")
 
-                    dl = get_dl_engine(settings.unixcoder_model, settings.hf_home)
-                    if dl.is_model_loaded() or dl.is_index_ready():
+                    dl = get_dl_engine(
+                        settings.unixcoder_model,
+                        settings.hf_home,
+                        settings.enable_runtime_dl,
+                    )
+                    if dl.is_runtime_available() and (dl.is_model_loaded() or dl.is_index_ready()):
                         try:
                             cmp = dl.compare_snippets(val.cleaned_code, conv.converted_code)
                             sim_val = cmp.cosine_similarity

@@ -26,7 +26,7 @@ st.set_page_config(
 inject_css()
 settings = render_sidebar_status()
 ml_engine = get_ml_engine()
-dl_engine = get_dl_engine(settings.unixcoder_model, settings.hf_home)
+dl_engine = get_dl_engine(settings.unixcoder_model, settings.hf_home, settings.enable_runtime_dl)
 repo = get_repository(settings)
 ml_metrics = load_json_artifact("ml_metrics.json")
 
@@ -63,8 +63,13 @@ with c1:
 with c2:
     st.markdown(render_kpi_card("Quality Estimator", qual_r2, "Rubric-trained regressor"), unsafe_allow_html=True)
 with c3:
-    dl_state = "Index Ready" if dl_engine.is_index_ready() else "Pending"
-    st.markdown(render_kpi_card("DL Transformer", dl_state, "UniXcoder-base-nine (CPU)"), unsafe_allow_html=True)
+    dl_label, _, _ = dl_engine.get_status()
+    dl_sub = (
+        "UniXcoder-base-nine (CPU)"
+        if dl_engine.is_runtime_available()
+        else "Disabled in Cloud-Lite mode"
+    )
+    st.markdown(render_kpi_card("DL Transformer", dl_label, dl_sub), unsafe_allow_html=True)
 with c4:
     st.markdown(render_kpi_card("Saved Analyses", str(saved_count), repo.backend_name), unsafe_allow_html=True)
 
@@ -128,7 +133,14 @@ with a1:
 with a2:
     st.info("**Machine Learning**\n\nTrained `scikit-learn` TF-IDF language classifier & quality regressor.")
 with a3:
-    st.info("**Deep Learning**\n\nPretrained `unixcoder-base-nine` 768-d embeddings running locally on CPU.")
+    if dl_engine.is_runtime_available():
+        st.info("**Deep Learning**\n\nPretrained `unixcoder-base-nine` 768-d embeddings running locally on CPU.")
+    else:
+        st.info(
+            "**Deep Learning (Cloud-Lite)**\n\n"
+            "Runtime `unixcoder-base-nine` is disabled here to stay within free-tier cloud limits. "
+            "Pattern corpus browsing remains available; full CPU inference runs locally."
+        )
 with a4:
     status_note = "Active" if settings.gemini_configured else "Offline (key optional)"
     st.info(f"**Generative AI ({status_note})**\n\nGoogle `google-genai` structured JSON outputs with AST/DL cross-checks.")

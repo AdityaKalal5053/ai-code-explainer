@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -55,6 +56,7 @@ class AppSettings:
     max_code_chars: int
     max_code_lines: int
     local_db_path: Path
+    enable_runtime_dl: bool = False
 
     @property
     def gemini_configured(self) -> bool:
@@ -94,6 +96,40 @@ def default_hf_home(
         if win_cache.exists():
             return str(win_cache)
     return str(Path.home() / ".cache" / "huggingface")
+
+
+def has_dl_dependencies() -> bool:
+    """Detect whether optional PyTorch and transformers packages are installed.
+
+    Uses ``importlib.util.find_spec`` so neither library is imported and no model
+    weights are ever downloaded during availability checks.
+    """
+    return (
+        importlib.util.find_spec("torch") is not None
+        and importlib.util.find_spec("transformers") is not None
+    )
+
+
+def resolve_enable_runtime_dl(
+    raw_value: str | None,
+    deps_available: bool | None = None,
+) -> bool:
+    """Resolve whether runtime UniXcoder inference should be enabled.
+
+    - ``false`` / ``0`` / ``no`` / ``off``: always disabled (Cloud-Lite override).
+    - ``true`` / ``1`` / ``yes`` / ``on``: enabled only when DL packages exist.
+    - empty / ``auto``: auto-enabled locally when ``torch`` and ``transformers``
+      are installed, and safely disabled in Cloud-Lite environments without them.
+    """
+    deps_ok = has_dl_dependencies() if deps_available is None else deps_available
+    normalized = (raw_value or "").strip().lower()
+    if normalized in {"", "auto"}:
+        return deps_ok
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    if normalized in {"1", "true", "yes", "on"}:
+        return deps_ok
+    return False
 
 
 def get_settings(
@@ -142,6 +178,7 @@ def get_settings(
         max_code_chars=max(500, max_chars),
         max_code_lines=max(50, max_lines),
         local_db_path=db_path,
+        enable_runtime_dl=resolve_enable_runtime_dl(_read_secret_or_env("ENABLE_RUNTIME_DL", "auto")),
     )
 
 

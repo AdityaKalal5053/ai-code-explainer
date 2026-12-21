@@ -58,8 +58,16 @@ class MLEngine:
                 f"Quality estimator not found at {self.quality_model_path}. "
                 "Run: python scripts/train_ml_models.py"
             )
-        self._lang_bundle = joblib.load(self.language_model_path)
-        self._qual_bundle = joblib.load(self.quality_model_path)
+        try:
+            self._lang_bundle = joblib.load(self.language_model_path)
+            self._qual_bundle = joblib.load(self.quality_model_path)
+        except Exception as exc:
+            self._lang_bundle = None
+            self._qual_bundle = None
+            raise MLEngineError(
+                f"Failed to load ML artifacts from {self.models_dir}: {exc}. "
+                "Verify scikit-learn compatibility or run: python scripts/train_ml_models.py"
+            ) from exc
         if self.metrics_path.exists():
             self._metrics = json.loads(self.metrics_path.read_text(encoding="utf-8"))
 

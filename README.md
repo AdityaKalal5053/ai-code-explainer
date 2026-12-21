@@ -4,7 +4,7 @@
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Scikit-learn](https://img.shields.io/badge/ML-Scikit--learn-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![PyTorch CPU](https://img.shields.io/badge/DL-PyTorch%20CPU%20%2B%20UniXcoder--nine-EE4C2C?logo=pytorch&logoColor=white)](https://huggingface.co/microsoft/unixcoder-base-nine)
-[![Tests](https://img.shields.io/badge/Tests-41%20passed%20(non--live)-16A34A)](docs/TESTING.md)
+[![Tests](https://img.shields.io/badge/Tests-49%20passed%20(non--live)-16A34A)](docs/TESTING.md)
 [![Lint](https://img.shields.io/badge/Ruff-All%20checks%20passed-2563EB)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A)](LICENSE)
 
@@ -89,11 +89,14 @@ Learners and developers often juggle separate tools to inspect unfamiliar snippe
 
 ## Installation & Quick Start
 
-Binary model artifacts (`models/*.joblib` and `models/pattern_embeddings.npz`) are intentionally **excluded from Git**. Running `scripts/train_ml_models.py` and `scripts/build_pattern_index.py` is **required on a fresh clone** for full ML and DL functionality (the app still starts gracefully in Static-only mode without them).
+This project supports two clean installation profiles:
 
-> **First-Time Download Note:** `scripts/build_pattern_index.py` downloads `microsoft/unixcoder-base-nine` (`~482 MB`) from Hugging Face Hub once and caches it in `HF_HOME` (default: `D:\hf_cache` on Windows if that folder already exists, otherwise `~/.cache/huggingface`).
+- **Cloud-Lite (default `requirements.txt`, recommended for Streamlit Community Cloud free tier):** Includes Static AST, the two compact `scikit-learn` ML artifacts (`models/language_classifier.joblib` and `models/quality_estimator.joblib`, serialized with `scikit-learn 1.9.1` on Python 3.11), the curated pattern corpus browser (`data/code_patterns.csv`), Dashboards, PDF/Markdown/JSON export, and optional Gemini/Supabase integrations. `torch` and `transformers` are **omitted** so builds stay fast and within free-tier RAM limits.
+- **Full Local DL (`requirements-dl.txt`, optional):** Adds CPU-only PyTorch, Hugging Face `transformers`, and the local `microsoft/unixcoder-base-nine` pattern index (`models/pattern_embeddings.npz`, kept local and excluded via `.gitignore`).
 
-### Option 1 — Portable Setup (`venv`, Python 3.11)
+> **First-Time DL Download Note:** `scripts/build_pattern_index.py` downloads `microsoft/unixcoder-base-nine` (`~482 MB`) from Hugging Face Hub once and caches it in `HF_HOME` (default: `D:\hf_cache` on Windows if that folder already exists, otherwise `~/.cache/huggingface`).
+
+### Option 1 — Cloud-Lite Setup (`venv`, Python 3.11 — matches Streamlit Cloud)
 
 **Windows (PowerShell):**
 ```powershell
@@ -103,19 +106,8 @@ cd ai-code-explainer
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# Install CPU-only PyTorch first to avoid large CUDA downloads
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements-dev.txt
-
 Copy-Item .env.example .env
-
-# Required on a fresh clone: generate local ML & DL artifacts
-python scripts/train_ml_models.py
-python scripts/build_pattern_index.py
-
-# Optional: only needed to regenerate the committed CSV datasets
-# python scripts/build_dataset.py
-# python scripts/build_patterns_csv.py
 
 python scripts/verify_setup.py
 python -m streamlit run app.py
@@ -129,38 +121,54 @@ cd ai-code-explainer
 python3.11 -m venv .venv
 source .venv/bin/activate
 
-# Install CPU-only PyTorch first
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements-dev.txt
-
 cp .env.example .env
-
-# Required on a fresh clone: generate local ML & DL artifacts
-python scripts/train_ml_models.py
-python scripts/build_pattern_index.py
 
 python scripts/verify_setup.py
 python -m streamlit run app.py
 ```
 
-### Option 2 — Conda Alternative (Windows Example)
+### Option 2 — Full Local DL Setup (Adds UniXcoder on CPU)
+
+After activating your Python 3.11 environment and installing `requirements.txt` (or `requirements-dev.txt`), install CPU-only PyTorch first to avoid large CUDA downloads, then layer `requirements-dl.txt` and build the local index:
+
+```bash
+# Install CPU-only PyTorch first
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-dl.txt
+
+# Generate local DL embedding index (excluded from Git via .gitignore)
+python scripts/build_pattern_index.py
+
+# Optional: only needed to regenerate ML artifacts or committed CSV datasets
+# python scripts/train_ml_models.py
+# python scripts/build_dataset.py
+# python scripts/build_patterns_csv.py
+```
+
+### Option 3 — Conda Alternative (Windows Example)
 
 ```powershell
 conda create -y --prefix D:\conda_envs\ai-code-explainer --override-channels -c conda-forge python=3.11 pip
 conda activate D:\conda_envs\ai-code-explainer
 
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt -r requirements-dl.txt
 Copy-Item .env.example .env
 
-python scripts/train_ml_models.py
 python scripts/build_pattern_index.py
-
 python scripts/verify_setup.py
 python -m streamlit run app.py
 ```
 
-See [`docs/SETUP_GEMINI_SUPABASE.md`](docs/SETUP_GEMINI_SUPABASE.md) for optional Gemini API, Supabase PostgreSQL, and `HF_HOME` configuration.
+### Streamlit Community Cloud Deployment (Cloud-Lite)
+
+1. Select **Python 3.11** in Streamlit Community Cloud **Advanced Settings** and point the entry file to `app.py`.
+2. Streamlit installs the lightweight `requirements.txt` automatically (no `torch` / `transformers`). Runtime UniXcoder is safely disabled by `ENABLE_RUNTIME_DL=auto` (or explicitly via `ENABLE_RUNTIME_DL = "false"` in **App Settings → Secrets**), so the app never downloads ~482 MB weights or hits free-tier RAM limits.
+3. Optional integrations (**Gemini GenAI** and **Supabase PostgreSQL**) can be enabled in **App Settings → Secrets** using the keys shown in `.env.example`.
+4. **Ephemeral SQLite Notice:** When Supabase is not configured on Streamlit Community Cloud, history falls back to `data/local_history.db`, which is **ephemeral** on cloud containers and resets whenever the app sleeps or redeploys. Configure Supabase PostgreSQL for persistent cloud history.
+
+See [`docs/SETUP_GEMINI_SUPABASE.md`](docs/SETUP_GEMINI_SUPABASE.md) for optional Gemini API, Supabase PostgreSQL, `ENABLE_RUNTIME_DL`, and `HF_HOME` configuration.
 
 ---
 
@@ -175,7 +183,7 @@ See [`docs/SETUP_GEMINI_SUPABASE.md`](docs/SETUP_GEMINI_SUPABASE.md) for optiona
 ## Testing & Linting
 
 ```bash
-python -m pytest -m "not live" -v   # 41 passed in 15.38s
+python -m pytest -m "not live" -v   # 49 passed in 18.33s
 python -m ruff check .              # All checks passed
 ```
 
@@ -205,9 +213,11 @@ pages/                      # 6 multi-page app views (Core + Stretch + Insights)
 src/                        # Modular Static, ML, DL, GenAI, DB, PDF & UI helpers
 scripts/                    # Reproducible dataset, ML training, DL indexing & diagnostics
 data/                       # code_dataset.csv, code_patterns.csv, DATASET_CARD.md, samples
-models/                     # Committed JSON metrics; .joblib & .npz generated locally (not in Git)
+models/                     # ML .joblib models + JSON metrics; pattern_embeddings.npz local-only (.gitignore)
+requirements.txt            # Lightweight Cloud-Lite dependencies (no torch/transformers)
+requirements-dl.txt         # Optional local DL dependencies (CPU PyTorch + transformers)
 sql/schema.sql              # Supabase PostgreSQL DDL + indexes + RLS templates
-tests/                      # Unit & integration test suites (41 non-live tests)
+tests/                      # Unit & integration test suites (49 non-live tests)
 docs/                       # Setup guide, architecture notes, testing report, screenshots & PDF report
 ```
 
@@ -220,7 +230,8 @@ docs/                       # Setup guide, architecture notes, testing report, s
 
 ## Limitations
 - **Gemini features require an API key:** Not configured by default; live Gemini calls have not been run in this environment (verified via mocked contract tests only).
-- **Supabase not configured by default:** Local runs persist to SQLite until project credentials are added.
+- **Supabase not configured by default:** Local runs persist to SQLite until project credentials are added. On Streamlit Community Cloud, SQLite storage (`data/local_history.db`) is **ephemeral** and resets on container sleep or redeploy.
+- **Cloud-Lite DL mode:** Default `requirements.txt` omits `torch` and `transformers` to stay within Streamlit Community Cloud free-tier limits; live UniXcoder inference runs in full local setups via `requirements-dl.txt`, while the curated pattern corpus browser works everywhere.
 - **Rubric-derived quality target:** The ML quality estimator approximates a documented static-quality rubric rather than proprietary production defect logs.
 - **Non-Python static depth:** AST parsing and local syntax validation are Python-only; other languages use heuristics.
 - **DL context & language coverage:** UniXcoder truncates inputs beyond 512 tokens (warning shown in UI) and operates zero-shot on TypeScript, Rust, SQL, and HTML/CSS.

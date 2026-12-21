@@ -9,7 +9,7 @@ import streamlit as st
 
 from src.config import DATA_DIR
 from src.schemas import LANGUAGE_SUPPORT_MATRIX
-from src.ui_helpers import inject_css, load_json_artifact, render_sidebar_status
+from src.ui_helpers import get_dl_engine, inject_css, load_json_artifact, render_sidebar_status
 
 st.set_page_config(page_title="Model Insights & Setup | AI Code Explainer", page_icon="🧪", layout="wide")
 inject_css()
@@ -135,7 +135,16 @@ with tab_ml:
 # --- Tab 2: DL ---
 with tab_dl:
     dl_meta = load_json_artifact("dl_metrics.json")
+    dl_engine = get_dl_engine(settings.unixcoder_model, settings.hf_home, settings.enable_runtime_dl)
+    dl_label, _, dl_detail = dl_engine.get_status()
     st.markdown("### Deep Learning Encoder — `microsoft/unixcoder-base-nine`")
+    if dl_engine.is_runtime_available():
+        st.success(f"**Runtime Status:** {dl_label} — {dl_detail}")
+    else:
+        st.info(
+            f"**Runtime Status:** {dl_label} — {dl_detail} "
+            "The metrics below are recorded local CPU benchmarks from the reference build."
+        )
     st.write(
         "- **Architecture:** RoBERTa-based unified cross-modal code transformer (~125M parameters, Apache-2.0)\n"
         "- **Inference:** CPU-only PyTorch (`torch.no_grad()`), attention-masked mean pooling, L2-normalized **768-d** embeddings\n"
@@ -149,7 +158,7 @@ with tab_dl:
         d2.metric("NL Concept Tags", str(dl_meta["concept_count"]))
         d3.metric("CPU Model Load", f"{dl_meta['cpu_model_load_seconds']:.2f} s")
         d4.metric("Single-Snippet Latency", f"{dl_meta['single_snippet_inference_ms']:.1f} ms")
-        st.caption(f"HF Cache: `{dl_meta['hf_home']}` · Built: `{dl_meta['built_at']}`")
+        st.caption(f"Local build HF cache: `{dl_meta['hf_home']}` · Built: `{dl_meta['built_at']}`")
     else:
         st.warning("DL index metadata not found yet. Run `python scripts/build_pattern_index.py`.")
 

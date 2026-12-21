@@ -88,16 +88,20 @@ Replaces the local SQLite fallback with persistent cloud PostgreSQL storage whil
 
 ---
 
-## 4. Fresh-Clone Setup (Portable `venv`, Conda Alternative & Cloud)
+## 4. Installation Profiles: Cloud-Lite vs. Full Local DL
 
-Binary model artifacts (`models/language_classifier.joblib`, `models/quality_estimator.joblib`, and `models/pattern_embeddings.npz`) are intentionally **not committed to Git**. After installing dependencies, generate them once for full ML & DL functionality.
+To keep free-tier cloud deployments fast and within ~1 GB RAM limits, heavy Deep Learning dependencies (`torch` and `transformers`) are separated into **`requirements-dl.txt`**:
 
-### Portable Python 3.11 Virtual Environment (`venv`)
+- **Small ML artifacts** (`models/language_classifier.joblib` and `models/quality_estimator.joblib`, serialized with `scikit-learn 1.9.1` on Python 3.11) are kept compact (~1.9 MB total) for Cloud-Lite deployment.
+- **DL pattern index** (`models/pattern_embeddings.npz`) is intentionally listed in `.gitignore` and kept local-only.
+- **`ENABLE_RUNTIME_DL`** defaults to `auto` (enables UniXcoder automatically when `torch` and `transformers` are installed locally, and disables it safely in Cloud-Lite environments). You can explicitly set `ENABLE_RUNTIME_DL=false` in `.env` or Streamlit Secrets to force Cloud-Lite behavior even when DL packages are present.
+
+### Cloud-Lite Installation (Matches Streamlit Community Cloud)
+
 **Windows (PowerShell):**
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 ```
 
@@ -105,26 +109,31 @@ python -m pip install -r requirements.txt
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 ```
+
+### Full Local DL Installation (Adds UniXcoder on CPU)
+
+After installing `requirements.txt`, install the CPU-only PyTorch wheel first to avoid large CUDA downloads, then install `requirements-dl.txt`:
+
+```bash
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-dl.txt
+python scripts/build_pattern_index.py
+```
+
+*(Note: `data/code_dataset.csv` and `data/code_patterns.csv` are already committed. Only re-run `python scripts/train_ml_models.py` if you intentionally retrain the ML models.)*
 
 ### Conda Alternative (Windows Example)
 ```powershell
 conda create -y --prefix D:\conda_envs\ai-code-explainer --override-channels -c conda-forge python=3.11 pip
 conda activate D:\conda_envs\ai-code-explainer
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements.txt
-```
-
-### Generate ML & DL Artifacts *(required on a fresh clone)*
-```bash
-python scripts/train_ml_models.py
+python -m pip install -r requirements.txt -r requirements-dl.txt
 python scripts/build_pattern_index.py
 ```
-*(Note: `data/code_dataset.csv` and `data/code_patterns.csv` are already committed, so `build_dataset.py` and `build_patterns_csv.py` are optional.)*
 
-- **First-time internet requirement:** Running `scripts/build_pattern_index.py` (or opening Semantic Compare before caching) requires an **internet connection once** to download `microsoft/unixcoder-base-nine` (`~482 MB`) from Hugging Face Hub into `HF_HOME`. Subsequent runs load locally from cache.
+- **First-time internet requirement (local DL only):** Running `scripts/build_pattern_index.py` (or opening Semantic Compare with runtime DL enabled before caching) requires an **internet connection once** to download `microsoft/unixcoder-base-nine` (`~482 MB`) from Hugging Face Hub into `HF_HOME`. Subsequent runs load locally from cache.
 
 ### Configuring `HF_HOME` Across Operating Systems
 If `HF_HOME` is unset, `src/config.py` uses `D:\hf_cache` on Windows **only when that folder exists**, and falls back to `~/.cache/huggingface` everywhere else. You can always override it explicitly in `.env` or your shell:
@@ -133,8 +142,18 @@ If `HF_HOME` is unset, `src/config.py` uses `D:\hf_cache` on Windows **only when
 - **Linux (`.env` or shell):** `HF_HOME=/home/youruser/.cache/huggingface`
 - **macOS (`.env` or shell):** `HF_HOME=/Users/youruser/.cache/huggingface`
 
-### Streamlit Community Cloud Secrets
-Paste the same keys into **App Settings → Secrets** in TOML format (`GEMINI_API_KEY = "..."`, `SUPABASE_URL = "..."`, `SUPABASE_KEY = "..."`). `src/config.py` reads `st.secrets` automatically.
+### Streamlit Community Cloud Deployment & Secrets
+1. Choose **Python 3.11** in **Advanced Settings** and set the main file path to `app.py`.
+2. Streamlit installs `requirements.txt` (Cloud-Lite) automatically — no `torch` or `transformers` are downloaded, and UniXcoder runtime inference stays safely disabled.
+3. Optional keys can be added in **App Settings → Secrets** (TOML format):
+   ```toml
+   ENABLE_RUNTIME_DL = "false" # Optional explicit safeguard (auto-disabled without torch/transformers)
+   GEMINI_API_KEY = "..."      # Optional: unlocks GenAI tabs & stretch tools
+   SUPABASE_URL = "..."        # Optional: enables persistent PostgreSQL history
+   SUPABASE_KEY = "..."        # Optional: anon/publishable key ONLY
+   ```
+   `src/config.py` reads `st.secrets` automatically.
+4. **Ephemeral SQLite Notice:** Without Supabase credentials on Streamlit Community Cloud, history is written to `data/local_history.db` inside the container filesystem. That database is **ephemeral** and resets whenever the cloud app sleeps, restarts, or redeploys.
 
 ---
 
@@ -142,7 +161,9 @@ Paste the same keys into **App Settings → Secrets** in TOML format (`GEMINI_AP
 
 | Symptom | Likely Cause | Fix |
 | :--- | :--- | :--- |
-| Sidebar shows `ML Missing` / `DL Pending` | Local artifacts not generated yet on a fresh clone | Run `python scripts/train_ml_models.py` and `python scripts/build_pattern_index.py`. |
+| Sidebar shows `DL Offline (Lite)` or `DL Index Only` | Running Cloud-Lite (`ENABLE_RUNTIME_DL=false` or `torch`/`transformers` omitted) | Expected on Streamlit Cloud free tier. Pattern corpus browsing still works; install `requirements-dl.txt` locally for live UniXcoder inference. |
+| Sidebar shows `DL Index Pending` | DL packages are installed locally, but `models/pattern_embeddings.npz` has not been built | Run `python scripts/build_pattern_index.py` locally. |
+| Sidebar shows `ML Missing` / `ML Load Error` | `.joblib` artifacts missing or incompatible `scikit-learn` minor version | Verify `scikit-learn>=1.9,<2.0` on Python 3.11, or run `python scripts/train_ml_models.py`. |
 | UniXcoder download hangs or fails | No internet access or low disk space in `HF_HOME` | Verify internet connectivity for the one-time `~482 MB` download and point `HF_HOME` to a drive with free space. |
 | `Gemini API authentication failed` / `401` / `403` | Invalid or mistyped `GEMINI_API_KEY` | Double-check `.env` (no quotes/spaces) or re-enter in the sidebar override. |
 | `Gemini API rate limit or quota reached` (`429`) | Free-tier quota exhausted temporarily | Wait and retry, or switch `GEMINI_MODEL` to `gemini-2.5-flash-lite`. |

@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import pandas as pd
 
-from src.config import DATA_DIR, MODELS_DIR, UNIXCODER_NATIVE_LANGUAGES
+from src.config import DATA_DIR, MODELS_DIR, UNIXCODER_NATIVE_LANGUAGES, has_dl_dependencies
 from src.utils import build_unified_diff, similarity_to_band
 
 if TYPE_CHECKING:
@@ -61,12 +61,14 @@ class DLEngine:
         data_dir: Path = DATA_DIR,
         max_length: int = 512,
         hf_home: str | None = None,
+        runtime_enabled: bool = True,
     ) -> None:
         self.model_name = model_name
         self.models_dir = Path(models_dir)
         self.data_dir = Path(data_dir)
         self.max_length = max_length
         self.hf_home = hf_home
+        self.runtime_enabled = runtime_enabled
         self._tokenizer: Any = None
         self._model: Any = None
         self._torch: Any = None
@@ -88,9 +90,56 @@ class DLEngine:
     def is_index_ready(self) -> bool:
         return self.index_path.exists() and self.patterns_csv_path.exists()
 
+    def is_dependencies_installed(self) -> bool:
+        """Check whether optional torch and transformers packages exist without importing them."""
+        return has_dl_dependencies()
+
+    def is_runtime_available(self) -> bool:
+        """True only when runtime DL is enabled and required local packages are installed."""
+        return bool(self.runtime_enabled and self.is_dependencies_installed())
+
+    def runtime_unavailable_reason(self) -> str:
+        """Return a clear, honest explanation when runtime UniXcoder is unavailable."""
+        if not self.runtime_enabled:
+            return (
+                "UniXcoder runtime inference is disabled (ENABLE_RUNTIME_DL=false / Cloud-Lite mode). "
+                "Run locally with requirements-dl.txt to enable live DL embeddings."
+            )
+        if not self.is_dependencies_installed():
+            return (
+                "Optional DL dependencies (torch, transformers) are not installed in this environment "
+                "(Cloud-Lite mode). Install CPU-only PyTorch and requirements-dl.txt locally to enable UniXcoder."
+            )
+        return ""
+
+    def get_status(self) -> tuple[str, str, str]:
+        """Return ``(badge_label, pill_color, detail_message)`` for honest UI display."""
+        runtime_ok = self.is_runtime_available()
+        index_ok = self.is_index_ready()
+        if runtime_ok and index_ok:
+            return (
+                "DL Ready",
+                "green",
+                "Local UniXcoder runtime and pattern embedding index are available.",
+            )
+        if runtime_ok and not index_ok:
+            return (
+                "DL Index Pending",
+                "amber",
+                "UniXcoder runtime is installed, but the local index is missing. Run: python scripts/build_pattern_index.py",
+            )
+        if not runtime_ok and index_ok:
+            return ("DL Index Only", "amber", self.runtime_unavailable_reason())
+        return ("DL Offline (Lite)", "gray", self.runtime_unavailable_reason())
+
+    def _require_runtime(self) -> None:
+        if not self.is_runtime_available():
+            raise DLEngineError(self.runtime_unavailable_reason())
+
     def load_model(self) -> None:
         if self.is_model_loaded():
             return
+        self._require_runtime()
         if self.hf_home:
             os.environ["HF_HOME"] = self.hf_home
         os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
@@ -190,6 +239,7 @@ class DLEngine:
         return self._concept_vecs
 
     def analyze(self, code: str, language: str = "Python", top_k: int = 5) -> DLInsights:
+        self._require_runtime()
         start = time.perf_counter()
         self._load_index()
         assert self._pattern_df is not None and self._pattern_vecs is not None
@@ -264,6 +314,7 @@ class DLEngine:
         label_a: str = "Snippet A",
         label_b: str = "Snippet B",
     ) -> ComparisonResult:
+        self._require_runtime()
         start = time.perf_counter()
         vecs, counts = self.embed_texts([code_a, code_b], batch_size=2)
         sim = float(np.clip(np.dot(vecs[0], vecs[1]), -1.0, 1.0))

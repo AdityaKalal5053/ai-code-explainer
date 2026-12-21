@@ -10,7 +10,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.config import DATA_DIR, MODELS_DIR, get_settings  # noqa: E402
+from src.config import DATA_DIR, MODELS_DIR, _read_secret_or_env, get_settings  # noqa: E402
 
 REQUIRED_IMPORTS = [
     ("streamlit", "streamlit"),
@@ -22,12 +22,15 @@ REQUIRED_IMPORTS = [
     ("radon", "radon"),
     ("pydantic", "pydantic"),
     ("dotenv", "python-dotenv"),
-    ("torch", "torch (CPU)"),
-    ("transformers", "transformers"),
     ("google.genai", "google-genai"),
     ("supabase", "supabase"),
     ("reportlab", "reportlab"),
     ("matplotlib", "matplotlib"),
+]
+
+OPTIONAL_DL_IMPORTS = [
+    ("torch", "torch (CPU)"),
+    ("transformers", "transformers"),
 ]
 
 
@@ -57,9 +60,35 @@ def main() -> int:
             missing += 1
 
     print()
+    raw_dl_flag = _read_secret_or_env("ENABLE_RUNTIME_DL", "auto").strip().lower()
+    dl_explicitly_enabled = raw_dl_flag in {"1", "true", "yes", "on"}
+    missing_dl = 0
+    print("--- Optional Local Deep Learning Dependencies ---")
+    for mod_name, label in OPTIONAL_DL_IMPORTS:
+        try:
+            mod = importlib.import_module(mod_name)
+            ver = getattr(mod, "__version__", "installed")
+            print(f"  [OK]   {label:<18} ({ver})")
+        except Exception as exc:
+            if dl_explicitly_enabled:
+                print(f"  [FAIL] {label:<18} -> {exc}")
+                missing += 1
+                missing_dl += 1
+            else:
+                print(f"  [OPT]  {label:<18} -> not installed (optional; Cloud-Lite mode)")
+    if missing_dl:
+        print(
+            "  HINT: ENABLE_RUNTIME_DL is explicitly enabled. Install optional CPU-only DL "
+            "dependencies with:\n"
+            "    python -m pip install torch --index-url https://download.pytorch.org/whl/cpu\n"
+            "    python -m pip install -r requirements-dl.txt"
+        )
+
+    print()
     settings = get_settings()
     print(f"HF_HOME           : {settings.hf_home}")
     print(f"UniXcoder model   : {settings.unixcoder_model}")
+    print(f"Runtime DL active : {'YES' if settings.enable_runtime_dl else 'NO (Cloud-Lite / disabled)'}")
     print(f"Gemini configured : {'YES (' + settings.masked_gemini_key + ')' if settings.gemini_configured else 'NO (offline mode active)'}")
     print(f"Supabase config   : {'YES' if settings.supabase_configured else 'NO (SQLite fallback active)'}")
     print()

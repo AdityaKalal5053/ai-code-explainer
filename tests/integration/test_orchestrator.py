@@ -3,6 +3,7 @@
 import json
 from types import SimpleNamespace
 
+from src.dl_engine import DLEngine
 from src.genai_engine import GenAIEngine
 from src.ml_engine import MLEngine
 from src.orchestrator import AnalysisOrchestrator
@@ -52,3 +53,17 @@ def test_orchestrator_mocked_genai_cross_verifies_python_patch():
     assert result.genai_output is not None
     assert result.genai_output.bug_fix_verification is not None
     assert result.genai_output.bug_fix_verification.syntax_valid is True
+
+
+def test_orchestrator_skips_dl_cleanly_when_runtime_disabled():
+    ml = MLEngine()
+    ml.load()
+    dl = DLEngine(runtime_enabled=False)
+    orch = AnalysisOrchestrator(ml_engine=ml, dl_engine=dl, genai_engine=None)
+    code = "def add(a: int, b: int) -> int:\n    return a + b\n"
+    result = orch.run(code, run_dl=True, run_genai=False)
+    assert result.dl_insights is None
+    assert "dl_unixcoder" not in result.engines_run
+    assert "ml_language" in result.engines_run
+    assert "ml_quality" in result.engines_run
+    assert any("disabled" in w.lower() for w in result.warnings)

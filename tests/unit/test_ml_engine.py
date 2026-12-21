@@ -1,10 +1,11 @@
 """Unit tests for trained scikit-learn ML models."""
 
 import math
+from pathlib import Path
 
 import pytest
 
-from src.ml_engine import MLEngine
+from src.ml_engine import MLEngine, MLEngineError
 from src.static_analysis import analyze_static
 
 
@@ -46,3 +47,19 @@ def test_quality_prediction_bounds_and_ordering(ml_engine: MLEngine):
     assert q_clean.score > q_broken.score
     assert q_clean.risk_level in {"Low", "Moderate", "High"}
     assert len(q_clean.top_factors) > 0
+
+
+def test_ml_engine_missing_artifacts_handled_cleanly(tmp_path: Path):
+    engine = MLEngine(models_dir=tmp_path)
+    assert engine.is_ready() is False
+    with pytest.raises(MLEngineError, match="Language classifier not found"):
+        engine.load()
+
+
+def test_ml_engine_corrupt_artifact_raises_ml_engine_error(tmp_path: Path):
+    (tmp_path / "language_classifier.joblib").write_bytes(b"not a valid joblib pickle")
+    (tmp_path / "quality_estimator.joblib").write_bytes(b"not a valid joblib pickle")
+    engine = MLEngine(models_dir=tmp_path)
+    assert engine.is_ready() is True
+    with pytest.raises(MLEngineError, match="Failed to load ML artifacts"):
+        engine.load()

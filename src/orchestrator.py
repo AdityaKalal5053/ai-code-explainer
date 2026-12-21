@@ -143,7 +143,11 @@ class AnalysisOrchestrator:
         dl_insights = None
         is_truncated = False
         if run_dl:
-            if self.dl_engine is not None and self.dl_engine.is_index_ready():
+            if self.dl_engine is None:
+                warnings.append("DL engine is unavailable in this environment (Cloud-Lite mode).")
+            elif not self.dl_engine.is_runtime_available():
+                warnings.append(f"DL analysis skipped: {self.dl_engine.runtime_unavailable_reason()}")
+            elif self.dl_engine.is_index_ready():
                 try:
                     dl_insights = self.dl_engine.analyze(code, language=detected_language)
                     is_truncated = dl_insights.is_truncated
