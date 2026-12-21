@@ -12,6 +12,7 @@ import joblib
 import numpy as np
 
 from src.config import MODELS_DIR
+from src.language_detection import LOW_CONFIDENCE_THRESHOLD, LOW_MARGIN_THRESHOLD
 from src.static_analysis import compute_rubric_quality_score, static_metrics_to_ml_features
 from src.utils import score_to_risk
 
@@ -92,15 +93,25 @@ class MLEngine:
         probs = pipeline.predict_proba([code])[0]
         order = np.argsort(probs)[::-1]
         top_preds = [(str(classes[idx]), round(float(probs[idx]), 4)) for idx in order[:top_k]]
-        best_lang, best_conf = top_preds[0]
+        raw_best = float(probs[order[0]])
+        raw_second = float(probs[order[1]]) if len(order) > 1 else 0.0
+        raw_margin = max(0.0, raw_best - raw_second)
+        is_low_conf = (raw_best < LOW_CONFIDENCE_THRESHOLD) or (raw_margin < LOW_MARGIN_THRESHOLD)
+
+        best_lang = top_preds[0][0]
+        best_conf = round(raw_best, 4)
+        margin = round(raw_margin, 4)
 
         latency_ms = round((time.perf_counter() - start) * 1000.0, 2)
         schemas = importlib.import_module("src.schemas")
         return schemas.LanguagePrediction(
             predicted_language=best_lang,
             confidence=best_conf,
+            confidence_margin=margin,
             top_predictions=top_preds,
-            low_confidence=best_conf < 0.50,
+            low_confidence=is_low_conf,
+            resolved_language=best_lang,
+            resolution_method="uncertain" if is_low_conf else "ml",
             model_name=model_name,
             latency_ms=latency_ms,
         )

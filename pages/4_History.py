@@ -80,23 +80,42 @@ else:
     # Reconstruct AnalysisResult for real re-export
     try:
         ml_det = selected.get("ml_details") or {}
+        lp_data = ml_det.get("language_prediction") or None
+        engines = selected.get("engines_run") or []
+        saved_conf = selected.get("language_confidence")
+        saved_method = lp_data.get("resolution_method") if isinstance(lp_data, dict) else None
+        saved_note = lp_data.get("resolution_note", "") if isinstance(lp_data, dict) else ""
+        if saved_conf is None:
+            if saved_method == "manual" or "ml_language" in engines:
+                resolved_method = "manual"
+            elif saved_method == "fallback" or "ml_language" not in engines:
+                resolved_method = "fallback"
+            else:
+                resolved_method = "manual"
+        elif saved_method in {"ml", "deterministic_refinement", "uncertain", "manual", "fallback"}:
+            resolved_method = saved_method
+        else:
+            resolved_method = "ml"
+
         rebuilt = AnalysisResult(
             id=selected["id"],
             title=selected["title"],
             code_hash=selected["code_hash"],
             source_code=selected["source_code"],
             detected_language=selected["detected_language"],
-            language_confidence=selected.get("language_confidence"),
+            language_confidence=saved_conf,
+            language_resolution_method=resolved_method,
+            language_resolution_note=saved_note,
             quality_score=selected.get("quality_score"),
             risk_level=selected.get("risk_level"),
             learning_mode=selected.get("learning_mode", "beginner"),
             static_metrics=selected["static_metrics"],
-            language_prediction=ml_det.get("language_prediction"),
+            language_prediction=lp_data,
             quality_prediction=ml_det.get("quality_prediction"),
             dl_insights=selected["dl_insights"] if selected.get("dl_insights") else None,
             genai_output=selected.get("genai_output"),
             genai_model=selected.get("genai_model"),
-            engines_run=selected.get("engines_run") or [],
+            engines_run=engines,
             is_truncated_for_dl=bool(selected.get("is_truncated_for_dl", False)),
         )
         e1, e2, e3 = st.columns(3)

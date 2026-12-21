@@ -45,13 +45,62 @@ def export_json(result: AnalysisResult) -> bytes:
     return json.dumps(payload, indent=2, ensure_ascii=False).encode("utf-8")
 
 
+def _format_language_summary(result: AnalysisResult) -> tuple[str, str, str]:
+    """Return ``(method_label, pdf_conf_cell, resolution_note)`` honestly for exports."""
+    method = getattr(result, "language_resolution_method", "ml")
+    note = getattr(result, "language_resolution_note", "") or ""
+    lp = result.language_prediction
+
+    if method == "manual":
+        return "Manual Selection", "Manual", note or f"Manually selected ({result.detected_language})."
+    if method == "fallback":
+        return (
+            "Fallback (ML unavailable)",
+            "Fallback",
+            note or "ML language classifier unavailable; defaulted static analyzer to Python.",
+        )
+    if method == "deterministic_refinement":
+        if lp is not None:
+            conf_cell = f"Refined\n(ML: {lp.confidence:.1%})"
+            ml_detail = f"ML: {lp.predicted_language} {lp.confidence:.1%} → AST refined"
+        elif result.language_confidence is not None:
+            conf_cell = f"Refined\n(ML: {result.language_confidence:.1%})"
+            ml_detail = f"ML: {result.language_confidence:.1%} → AST refined"
+        else:
+            conf_cell = "Refined"
+            ml_detail = "Deterministic AST refinement"
+        return f"Deterministic Refinement ({ml_detail})", conf_cell, note
+    if method == "uncertain":
+        if lp is not None:
+            conf_cell = f"Uncertain\n({lp.confidence:.1%})"
+            ml_detail = f"ML: {lp.predicted_language} {lp.confidence:.1%}"
+        elif result.language_confidence is not None:
+            conf_cell = f"Uncertain\n({result.language_confidence:.1%})"
+            ml_detail = f"ML: {result.language_confidence:.1%}"
+        else:
+            conf_cell = "Uncertain"
+            ml_detail = "Low confidence"
+        return f"Uncertain ML ({ml_detail})", conf_cell, note
+
+    # Standard ML prediction
+    if result.language_confidence is not None:
+        return (
+            f"ML Classifier ({result.language_confidence:.1%} confidence)",
+            f"{result.language_confidence:.1%} (ML)",
+            note,
+        )
+    return "ML Classifier (confidence unavailable)", "N/A", note
+
+
 def export_markdown(result: AnalysisResult) -> bytes:
     """Render a clean, GitHub-friendly Markdown report."""
+    method_label, _, res_note = _format_language_summary(result)
     lines: list[str] = [
         f"# AI Code Explainer Report — {result.title}",
         "",
-        f"- **Detected Language:** {result.detected_language}"
-        + (f" ({result.language_confidence:.1%} confidence)" if result.language_confidence is not None else " (manual selection)"),
+        f"- **Resolved Language:** {result.detected_language}",
+        f"- **Language Detection Method:** {method_label}",
+        *( [f"- **Language Resolution Note:** {res_note}"] if res_note else [] ),
         f"- **Quality Score:** {result.quality_score:.1f} / 100 ({result.risk_level} Risk)" if result.quality_score is not None else "- **Quality Score:** N/A",
         f"- **Learning Mode:** {result.learning_mode.title()}",
         f"- **Engines Run:** {', '.join(result.engines_run) or 'None'}",
@@ -255,10 +304,10 @@ def export_pdf(result: AnalysisResult) -> bytes:
     )
 
     # KPI summary table
-    conf_str = f"{result.language_confidence:.1%}" if result.language_confidence is not None else "Manual"
+    method_label, conf_str, res_note = _format_language_summary(result)
     q_str = f"{result.quality_score:.1f} / 100" if result.quality_score is not None else "N/A"
     kpi_data = [
-        ["Detected Language", "Confidence", "Quality Score", "Risk Level", "Static Depth"],
+        ["Resolved Language", "Detection / Conf", "Quality Score", "Risk Level", "Static Depth"],
         [
             result.detected_language,
             conf_str,
@@ -267,7 +316,7 @@ def export_pdf(result: AnalysisResult) -> bytes:
             result.static_metrics.analysis_depth,
         ],
     ]
-    kpi_table = Table(kpi_data, colWidths=[3.7 * cm, 2.8 * cm, 3.2 * cm, 2.8 * cm, 3.3 * cm])
+    kpi_table = Table(kpi_data, colWidths=[3.5 * cm, 3.2 * cm, 3.0 * cm, 2.8 * cm, 3.3 * cm])
     kpi_table.setStyle(
         TableStyle(
             [
@@ -284,7 +333,12 @@ def export_pdf(result: AnalysisResult) -> bytes:
         )
     )
     story.append(kpi_table)
-    story.append(Spacer(1, 10))
+    story.append(Spacer(1, 5))
+    note_text = f"<b>Language Resolution ({_xml_escape(method_label)}):</b> " + (
+        _xml_escape(res_note) if res_note else _xml_escape(result.detected_language)
+    )
+    story.append(Paragraph(note_text, body_style))
+    story.append(Spacer(1, 6))
 
     # Visual chart
     chart_buf = _make_summary_chart_png(result)

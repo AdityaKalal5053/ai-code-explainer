@@ -184,10 +184,18 @@ if result is not None:
         st.warning(w)
 
     # Top KPI row
-    conf_text = f"{result.language_confidence:.1%}" if result.language_confidence is not None else "Manual"
+    res_method = getattr(result, "language_resolution_method", "ml")
+    if result.language_confidence is None:
+        lang_sub = "Manual" if res_method == "manual" else "Fallback"
+    elif res_method == "deterministic_refinement":
+        lang_sub = f"AST refined · ML: {result.language_confidence:.1%}"
+    elif res_method == "uncertain":
+        lang_sub = f"Uncertain · ML: {result.language_confidence:.1%}"
+    else:
+        lang_sub = f"ML: {result.language_confidence:.1%}"
     k1, k2, k3, k4, k5 = st.columns(5)
     with k1:
-        st.markdown(render_kpi_card("Language", result.detected_language, f"Conf: {conf_text}"), unsafe_allow_html=True)
+        st.markdown(render_kpi_card("Language", result.detected_language, lang_sub), unsafe_allow_html=True)
     with k2:
         st.markdown(render_kpi_card("Quality Score", f"{result.quality_score:.1f} / 100", f"{result.risk_level} Risk"), unsafe_allow_html=True)
     with k3:
@@ -263,7 +271,18 @@ if result is not None:
                 )
                 fig.update_layout(height=240, margin=dict(l=10, r=10, t=10, b=10), yaxis=dict(autorange="reversed"), coloraxis_showscale=False)
                 st.plotly_chart(fig, use_container_width=True)
-                st.caption(f"Model: `{lp.model_name}` · Inference: `{lp.latency_ms} ms`")
+                margin_text = f" · Margin: `{lp.confidence_margin:.1%}`" if lp.confidence_margin is not None else ""
+                st.caption(
+                    f"Model: `{lp.model_name}` · ML top-1: `{lp.predicted_language}` "
+                    f"(`{lp.confidence:.1%}`){margin_text} · Resolved: `{result.detected_language}` "
+                    f"(`{res_method}`) · Inference: `{lp.latency_ms} ms`"
+                )
+                if res_method == "deterministic_refinement" and result.language_resolution_note:
+                    st.info(result.language_resolution_note)
+                elif res_method == "uncertain" and result.language_resolution_note:
+                    st.warning(result.language_resolution_note)
+                elif res_method == "manual" and result.language_resolution_note:
+                    st.caption(result.language_resolution_note)
             else:
                 st.info("ML language classifier was not run.")
 

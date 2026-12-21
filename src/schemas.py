@@ -10,6 +10,13 @@ from pydantic import BaseModel, Field, field_validator
 LearningMode = Literal["beginner", "developer"]
 RiskLevel = Literal["Low", "Moderate", "High"]
 SeverityLevel = Literal["Critical", "High", "Medium", "Low", "Info"]
+LanguageResolutionMethod = Literal[
+    "ml",
+    "deterministic_refinement",
+    "uncertain",
+    "manual",
+    "fallback",
+]
 
 # Explicit per-feature language support matrix shown in UI & documentation
 LANGUAGE_SUPPORT_MATRIX: list[dict[str, str]] = [
@@ -155,8 +162,12 @@ class LanguagePrediction(BaseModel):
 
     predicted_language: str
     confidence: float = Field(ge=0.0, le=1.0)
+    confidence_margin: float | None = Field(default=None, ge=0.0, le=1.0)
     top_predictions: list[tuple[str, float]] = Field(default_factory=list)
     low_confidence: bool = False
+    resolved_language: str | None = None
+    resolution_method: LanguageResolutionMethod = "ml"
+    resolution_note: str = ""
     model_name: str = "unknown"
     latency_ms: float = 0.0
 
@@ -385,6 +396,8 @@ class AnalysisResult(BaseModel):
     source_code: str
     detected_language: str
     language_confidence: float | None = None
+    language_resolution_method: LanguageResolutionMethod = "ml"
+    language_resolution_note: str = ""
     quality_score: float | None = None
     risk_level: RiskLevel | None = None
     learning_mode: LearningMode = "beginner"

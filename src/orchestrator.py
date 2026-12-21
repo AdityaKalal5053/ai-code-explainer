@@ -8,9 +8,11 @@ from __future__ import annotations
 
 from src.dl_engine import DLEngine, DLEngineError
 from src.genai_engine import GenAIEngine, GenAIError, GenAINotConfiguredError
+from src.language_detection import resolve_language_prediction
 from src.ml_engine import MLEngine, MLEngineError
 from src.schemas import (
     AnalysisResult,
+    LanguageResolutionMethod,
     LearningMode,
     StaticMetrics,
     VerificationCheck,
@@ -96,7 +98,7 @@ class AnalysisOrchestrator:
         warnings: list[str] = []
         engines_run: list[str] = []
 
-        # 1. Machine Learning — Language Detection
+        # 1. Machine Learning — Language Detection (+ conservative safeguard on low confidence)
         lang_pred = None
         if self.ml_engine is not None and self.ml_engine.is_ready():
             try:
@@ -105,21 +107,40 @@ class AnalysisOrchestrator:
             except MLEngineError as exc:
                 warnings.append(str(exc))
 
+        resolution_method: LanguageResolutionMethod
+        resolution_note = ""
         if language_override and language_override != "Auto-detect (ML)":
             detected_language = language_override
             lang_conf = None
-        elif lang_pred is not None:
-            detected_language = lang_pred.predicted_language
-            lang_conf = lang_pred.confidence
-            if lang_pred.low_confidence:
-                warnings.append(
-                    f"Low language-detection confidence ({lang_conf:.0%}). "
-                    "Select the language manually if this guess looks incorrect."
+            resolution_method = "manual"
+            if lang_pred is not None:
+                resolution_note = (
+                    f"Manually selected by user ({language_override}); "
+                    f"original ML prediction preserved for reference "
+                    f"({lang_pred.predicted_language}, {lang_pred.confidence:.1%})."
                 )
+                lang_pred.resolved_language = language_override
+                lang_pred.resolution_method = "manual"
+                lang_pred.resolution_note = resolution_note
+            else:
+                resolution_note = f"Manually selected by user ({language_override})."
+        elif lang_pred is not None:
+            resolution = resolve_language_prediction(code, lang_pred)
+            lang_pred.resolved_language = resolution.resolved_language
+            lang_pred.resolution_method = resolution.method
+            lang_pred.resolution_note = resolution.note
+            detected_language = resolution.resolved_language
+            lang_conf = lang_pred.confidence
+            resolution_method = resolution.method
+            resolution_note = resolution.note
+            if resolution.is_uncertain:
+                warnings.append(resolution.note)
         else:
             detected_language = "Python"
             lang_conf = None
-            warnings.append("ML language classifier unavailable; defaulting static analyzer to Python.")
+            resolution_method = "fallback"
+            resolution_note = "ML language classifier unavailable; defaulting static analyzer to Python."
+            warnings.append(resolution_note)
 
         # 2. Static / AST Analysis
         static_metrics = analyze_static(code, detected_language)
@@ -211,6 +232,8 @@ class AnalysisOrchestrator:
             source_code=code,
             detected_language=detected_language,
             language_confidence=lang_conf,
+            language_resolution_method=resolution_method,
+            language_resolution_note=resolution_note,
             quality_score=quality_score,
             risk_level=risk_level,
             learning_mode=learning_mode,
