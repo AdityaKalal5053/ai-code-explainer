@@ -1,0 +1,394 @@
+[
+  {
+    "id": "REP-001",
+    "category": "reported_issue",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "def add_numbers(a, b):\n    result = a + b\n    return result\n\nprint(add_numbers(10, 20))",
+    "rationale": "Exact user-reported Python snippet previously misclassified as TypeScript (49.4%) due to add_numbers -> number substring collision and missing untyped/print Python examples."
+  },
+  {
+    "id": "PY-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "def add(a, b): return a + b",
+    "rationale": "Minimal single-line untyped Python function definition."
+  },
+  {
+    "id": "PY-SHORT-002",
+    "category": "short_idiom",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "for i in range(10): print(i)",
+    "rationale": "Classic beginner Python loop using range() and print()."
+  },
+  {
+    "id": "PY-SHORT-003",
+    "category": "short_idiom",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "print(\"Hello, world!\")",
+    "rationale": "Standalone beginner Python print() statement (documented cross-language edge case with Swift/Ruby/Kotlin/Lua/R outside the 10 classes)."
+  },
+  {
+    "id": "PY-SHORT-004",
+    "category": "short_idiom",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "name = input(\"Enter name: \")\nprint(f\"Hi, {name}!\")",
+    "rationale": "Beginner Python input() and f-string usage absent from current training dataset."
+  },
+  {
+    "id": "PY-SHORT-005",
+    "category": "short_idiom",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "if score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelse:\n    grade = \"C\"",
+    "rationale": "Python elif branch syntax (0/120 rows contain elif in current dataset)."
+  },
+  {
+    "id": "PY-COLL-001",
+    "category": "identifier_collision",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "def get_string(text):\n    value = text.strip()\n    return value",
+    "rationale": "Python function name collides with TypeScript/Go/C++ 'string' keyword."
+  },
+  {
+    "id": "PY-COLL-002",
+    "category": "identifier_collision",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "def select_items(items):\n    return [item for item in items if item]",
+    "rationale": "Python function name collides with SQL 'select' keyword."
+  },
+  {
+    "id": "PY-COLL-003",
+    "category": "identifier_collision",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "def handle_class(obj):\n    return obj",
+    "rationale": "Python function name collides with Java/HTML/TS 'class' keyword."
+  },
+  {
+    "id": "PY-COLL-004",
+    "category": "identifier_collision",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "def count_numbers(nums):\n    total = 0\n    for n in nums:\n        total += n\n    return total",
+    "rationale": "Untyped Python function containing 'numbers' identifier collision without print()."
+  },
+  {
+    "id": "PY-EMB-001",
+    "category": "embedded_string",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "def show():\n    return \"\"\"\nfunction foo() {}\n\"\"\"",
+    "rationale": "Valid Python returning an embedded JavaScript declaration in a triple-quoted string."
+  },
+  {
+    "id": "PY-EMB-002",
+    "category": "embedded_string",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "def query():\n    sql = \"\"\"\nSELECT * FROM users\n\"\"\"\n    return sql",
+    "rationale": "Valid Python holding an embedded SQL query in a triple-quoted string."
+  },
+  {
+    "id": "PY-EMB-003",
+    "category": "embedded_string",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "def render_html():\n    return \"\"\"\n<div class=\"card\">Hi</div>\n\"\"\"",
+    "rationale": "Valid Python returning an embedded HTML fragment in a triple-quoted string."
+  },
+  {
+    "id": "PY-STD-001",
+    "category": "standard",
+    "expected_language": "Python",
+    "expect_uncertain": false,
+    "code": "async def fetch_text(client, url):\n    resp = await client.get(url)\n    return resp.text",
+    "rationale": "Python async def idiom absent from current training dataset (0/120 rows)."
+  },
+  {
+    "id": "JS-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "JavaScript",
+    "expect_uncertain": false,
+    "code": "console.log(\"Hello, world!\");",
+    "rationale": "Most common beginner JavaScript snippet (0/120 rows contain console.log)."
+  },
+  {
+    "id": "JS-SHORT-002",
+    "category": "short_idiom",
+    "expected_language": "JavaScript",
+    "expect_uncertain": false,
+    "code": "function add(a, b) {\n  return a + b;\n}",
+    "rationale": "Compact untyped JavaScript function without const/export boilerplate."
+  },
+  {
+    "id": "JS-SHORT-003",
+    "category": "short_idiom",
+    "expected_language": "JavaScript",
+    "expect_uncertain": false,
+    "code": "const double = (n) => n * 2;",
+    "rationale": "Single-line JavaScript arrow function."
+  },
+  {
+    "id": "JS-STD-001",
+    "category": "standard",
+    "expected_language": "JavaScript",
+    "expect_uncertain": false,
+    "code": "function greet(name) {\n  return `Hello, ${name}!`;\n}",
+    "rationale": "JavaScript template literal greeting function."
+  },
+  {
+    "id": "JS-COLL-001",
+    "category": "identifier_collision",
+    "expected_language": "JavaScript",
+    "expect_uncertain": false,
+    "code": "var defaultValue = 42;\nfunction getDef() {\n  return defaultValue;\n}",
+    "rationale": "JavaScript var declaration (0/120 training rows) with 'Def' substring collision."
+  },
+  {
+    "id": "TS-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "TypeScript",
+    "expect_uncertain": false,
+    "code": "let count: number = 0;",
+    "rationale": "Minimal typed TypeScript variable declaration without export."
+  },
+  {
+    "id": "TS-SHORT-002",
+    "category": "short_idiom",
+    "expected_language": "TypeScript",
+    "expect_uncertain": false,
+    "code": "type UserId = string | number;",
+    "rationale": "Compact TypeScript union type alias without export."
+  },
+  {
+    "id": "TS-STD-001",
+    "category": "standard",
+    "expected_language": "TypeScript",
+    "expect_uncertain": false,
+    "code": "function multiply(x: number, y: number): number {\n  return x * y;\n}",
+    "rationale": "Typed TypeScript function without export keyword (120/120 training rows have export)."
+  },
+  {
+    "id": "TS-STD-002",
+    "category": "standard",
+    "expected_language": "TypeScript",
+    "expect_uncertain": false,
+    "code": "interface Point {\n  x: number;\n  y: number;\n}\nconst origin: Point = { x: 0, y: 0 };",
+    "rationale": "TypeScript interface declaration and typed object literal without export."
+  },
+  {
+    "id": "JAVA-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "Java",
+    "expect_uncertain": false,
+    "code": "System.out.println(\"Hello, Java!\");",
+    "rationale": "Beginner Java output statement (0/120 training rows contain System.out.print)."
+  },
+  {
+    "id": "JAVA-SHORT-002",
+    "category": "short_idiom",
+    "expected_language": "Java",
+    "expect_uncertain": false,
+    "code": "int square(int n) {\n    return n * n;\n}",
+    "rationale": "Standalone Java method without 'public class' boilerplate."
+  },
+  {
+    "id": "JAVA-STD-001",
+    "category": "standard",
+    "expected_language": "Java",
+    "expect_uncertain": false,
+    "code": "public class Greeter {\n    public static void main(String[] args) {\n        System.out.println(\"Welcome\");\n    }\n}",
+    "rationale": "Canonical Java Hello World class entry point."
+  },
+  {
+    "id": "C-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "C",
+    "expect_uncertain": false,
+    "code": "printf(\"Value: %d\\n\", 42);",
+    "rationale": "Single-line C formatted output statement."
+  },
+  {
+    "id": "C-SHORT-002",
+    "category": "short_idiom",
+    "expected_language": "C",
+    "expect_uncertain": false,
+    "code": "int sum_pair(int a, int b) {\n    return a + b;\n}",
+    "rationale": "Short C function without #include directive."
+  },
+  {
+    "id": "C-STD-001",
+    "category": "standard",
+    "expected_language": "C",
+    "expect_uncertain": false,
+    "code": "#include <stdio.h>\nint main(void) {\n    printf(\"hello\\n\");\n    return 0;\n}",
+    "rationale": "Classic minimal C main program."
+  },
+  {
+    "id": "C-COLL-001",
+    "category": "identifier_collision",
+    "expected_language": "C",
+    "expect_uncertain": false,
+    "code": "int count = 0;\nscanf(\"%d\", &count);",
+    "rationale": "Beginner C scanf() input call (0/120 training rows contain scanf)."
+  },
+  {
+    "id": "CPP-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "C++",
+    "expect_uncertain": false,
+    "code": "std::cout << \"Hello, C++!\" << std::endl;",
+    "rationale": "Single-line C++ stream output statement."
+  },
+  {
+    "id": "CPP-SHORT-002",
+    "category": "short_idiom",
+    "expected_language": "C++",
+    "expect_uncertain": false,
+    "code": "#include <iostream>\nint main() {\n    std::cout << 42;\n    return 0;\n}",
+    "rationale": "Classic C++ main() program (0/120 training rows contain int main)."
+  },
+  {
+    "id": "CPP-STD-001",
+    "category": "standard",
+    "expected_language": "C++",
+    "expect_uncertain": false,
+    "code": "template<typename T>\nT max_val(T a, T b) {\n    return (a > b) ? a : b;\n}",
+    "rationale": "C++ template function without std:: namespace prefix (120/120 training rows have std::)."
+  },
+  {
+    "id": "GO-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "Go",
+    "expect_uncertain": false,
+    "code": "fmt.Println(\"Hello, Go!\")",
+    "rationale": "Short Go print call without package header."
+  },
+  {
+    "id": "GO-SHORT-002",
+    "category": "short_idiom",
+    "expected_language": "Go",
+    "expect_uncertain": false,
+    "code": "func add(a int, b int) int {\n    return a + b\n}",
+    "rationale": "Standalone Go function without package header (120/120 training rows have package)."
+  },
+  {
+    "id": "GO-STD-001",
+    "category": "standard",
+    "expected_language": "Go",
+    "expect_uncertain": false,
+    "code": "package main\nimport \"fmt\"\nfunc main() {\n    msg := \"ok\"\n    fmt.Println(msg)\n}",
+    "rationale": "Canonical minimal Go executable."
+  },
+  {
+    "id": "RS-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "Rust",
+    "expect_uncertain": false,
+    "code": "println!(\"Hello, Rust!\");",
+    "rationale": "Most common beginner Rust macro (0/120 training rows contain println!)."
+  },
+  {
+    "id": "RS-SHORT-002",
+    "category": "short_idiom",
+    "expected_language": "Rust",
+    "expect_uncertain": false,
+    "code": "let mut total: i32 = 0;\ntotal += 5;",
+    "rationale": "Compact Rust mutable binding without fn wrapper."
+  },
+  {
+    "id": "RS-STD-001",
+    "category": "standard",
+    "expected_language": "Rust",
+    "expect_uncertain": false,
+    "code": "fn main() {\n    let nums = vec![1, 2, 3];\n    println!(\"{:?}\", nums);\n}",
+    "rationale": "Canonical Rust main() function without pub keyword."
+  },
+  {
+    "id": "SQL-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "SQL",
+    "expect_uncertain": false,
+    "code": "SELECT * FROM products;",
+    "rationale": "Classic single-line uppercase SQL query."
+  },
+  {
+    "id": "SQL-SHORT-002",
+    "category": "short_idiom",
+    "expected_language": "SQL",
+    "expect_uncertain": false,
+    "code": "select id, email from accounts where active = true;",
+    "rationale": "Lowercase SQL query testing case-sensitivity gap in token_ngrams (0 lowercase SQL training rows)."
+  },
+  {
+    "id": "SQL-STD-001",
+    "category": "standard",
+    "expected_language": "SQL",
+    "expect_uncertain": false,
+    "code": "SELECT dept, COUNT(*) AS emp_count\nFROM employees\nGROUP BY dept\nHAVING COUNT(*) > 5;",
+    "rationale": "Standard analytical SQL aggregation query."
+  },
+  {
+    "id": "HTML-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "HTML/CSS",
+    "expect_uncertain": false,
+    "code": "<h1>Welcome</h1>\n<p>Hello world</p>",
+    "rationale": "Minimal HTML-only snippet under canonical HTML/CSS label."
+  },
+  {
+    "id": "CSS-SHORT-001",
+    "category": "short_idiom",
+    "expected_language": "HTML/CSS",
+    "expect_uncertain": false,
+    "code": ".card { padding: 12px; color: #0f172a; }",
+    "rationale": "Minimal CSS-only rule under canonical HTML/CSS label."
+  },
+  {
+    "id": "HTML-STD-001",
+    "category": "standard",
+    "expected_language": "HTML/CSS",
+    "expect_uncertain": false,
+    "code": "<style>\n  .btn { background: #2563eb; color: white; }\n</style>\n<button class=\"btn\">Submit</button>",
+    "rationale": "Mixed HTML + <style> block (0/120 training rows contain <style)."
+  },
+  {
+    "id": "AMB-001",
+    "category": "ambiguous",
+    "expected_language": null,
+    "expect_uncertain": true,
+    "code": "x = 1",
+    "rationale": "Valid in Python, Ruby, Lua, Julia, R, MATLAB, etc.; must remain marked uncertain."
+  },
+  {
+    "id": "AMB-002",
+    "category": "ambiguous",
+    "expected_language": null,
+    "expect_uncertain": true,
+    "code": "result = a + b",
+    "rationale": "Generic assignment valid across many languages; must remain marked uncertain."
+  },
+  {
+    "id": "AMB-003",
+    "category": "ambiguous",
+    "expected_language": null,
+    "expect_uncertain": true,
+    "code": "a + b",
+    "rationale": "Minimal arithmetic expression with zero language-identifying syntax."
+  },
+  {
+    "id": "AMB-004",
+    "category": "ambiguous",
+    "expected_language": null,
+    "expect_uncertain": true,
+    "code": "foo()",
+    "rationale": "Bare function call valid across nearly all C-like and scripting languages."
+  }
+]

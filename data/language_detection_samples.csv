@@ -1,0 +1,1108 @@
+sample_id,archetype_id,language,length_tier,char_count,line_count,style_tag,has_collision_id,code
+LD001,py_m01,Python,micro,13,1,print_basic,False,"print(""Done"")"
+LD002,py_m02,Python,micro,22,1,input_basic,False,"city = input(""City: "")"
+LD003,py_m03,Python,micro,26,1,def_untyped,False,def cube(n): return n ** 3
+LD004,py_m04,Python,micro,21,1,import_from,False,from math import sqrt
+LD005,py_m05,Python,micro,39,1,comprehension,False,evens = [x for x in nums if x % 2 == 0]
+LD006,py_m06,Python,micro,24,1,lambda,False,double = lambda v: v * 2
+LD007,py_m07,Python,micro,27,1,fstring,True,"msg = f""Total: {total:.2f}"""
+LD008,py_m08,Python,micro,32,1,dict_get,True,"role = user.get(""role"", ""guest"")"
+LD009,py_m09,Python,micro,36,1,for_enum,False,"for idx, ch in enumerate(word): pass"
+LD010,py_m10,Python,micro,38,1,len_check,True,if len(items) == 0: raise ValueError()
+LD011,py_s01,Python,short,87,5,untyped_collision,True,"def sum_numbers(xs):
+    total = 0
+    for x in xs:
+        total += x
+    return total"
+LD012,py_s02,Python,short,78,4,untyped_print,False,"def greet(name):
+    text = f""Welcome, {name}""
+    print(text)
+    return text"
+LD013,py_s03,Python,short,96,6,elif_branch,False,"def sign(num):
+    if num > 0:
+        return 1
+    elif num < 0:
+        return -1
+    return 0"
+LD014,py_s04,Python,short,91,5,try_except,False,"def safe_int(raw):
+    try:
+        return int(raw)
+    except ValueError:
+        return 0"
+LD015,py_s05,Python,short,94,3,with_open,False,"def read_lines(path):
+    with open(path, encoding=""utf-8"") as f:
+        return f.readlines()"
+LD016,py_s06,Python,short,95,3,async_def,False,"async def load_json(session, url):
+    res = await session.get(url)
+    return await res.json()"
+LD017,py_s07,Python,short,48,1,dict_comp,True,scores = {u: len(u) for u in users if u.strip()}
+LD018,py_s08,Python,short,70,3,tuple_unpack,False,"def swap_pair(pair):
+    first, second = pair
+    return second, first"
+LD019,py_s09,Python,short,83,3,collision_str,False,"def clean_string(raw):
+    output = raw.lower().replace(' ', '_')
+    return output"
+LD020,py_s10,Python,short,71,2,collision_select,True,"def select_even(numbers):
+    return [n for n in numbers if n % 2 == 0]"
+LD021,py_s11,Python,short,81,4,generator,False,"def countdown(start):
+    while start > 0:
+        yield start
+        start -= 1"
+LD022,py_s12,Python,short,61,2,set_ops,False,"common = set(left_ids) & set(right_ids)
+print(sorted(common))"
+LD023,py_i01,Python,intermediate,208,9,embedded_sql,True,"def build_order_query(min_total):
+    query = """"""
+    SELECT order_id, customer_id
+    FROM orders
+    WHERE status = 'paid'
+    ORDER BY created_at DESC;
+    """"""
+    print(min_total)
+    return query.strip()"
+LD024,py_i02,Python,intermediate,196,8,embedded_html,True,"def make_banner(title):
+    markup = """"""
+    <section class=""banner"">
+      <h1>Status</h1>
+      <p>All services operational.</p>
+    </section>
+    """"""
+    return markup.replace(""Status"", title)"
+LD025,py_i03,Python,intermediate,185,8,embedded_js,False,"def client_script():
+    code = """"""
+    function toggleMenu() {
+      const el = document.querySelector(""#nav"");
+      el.classList.toggle(""open"");
+    }
+    """"""
+    return code.strip()"
+LD026,py_i04,Python,intermediate,203,10,class_basic,True,"class Counter:
+    def __init__(self, start=0):
+        self.value = start
+
+    def step(self, delta=1):
+        self.value += delta
+        return self.value
+
+    def reset(self):
+        self.value = 0"
+LD027,py_i05,Python,intermediate,161,5,decorator,True,"def log_calls(fn_name):
+    def wrapper(*args, **kwargs):
+        print(f""Calling {fn_name.__name__}"")
+        return fn_name(*args, **kwargs)
+    return wrapper"
+LD028,py_i06,Python,intermediate,182,5,typed_mixed,True,"def clamp_values(values: list[float], low: float, high: float) -> list[float]:
+    clamped = []
+    for v in values:
+        clamped.append(max(low, min(high, v)))
+    return clamped"
+LD029,py_i07,Python,intermediate,173,5,zip_enum,True,"def pair_totals(names, scores):
+    result = {}
+    for idx, (label, pts) in enumerate(zip(names, scores), start=1):
+        result[f""{idx}:{label}""] = pts
+    return result"
+LD030,py_i08,Python,intermediate,168,8,match_case,False,"def http_note(code):
+    match code:
+        case 200:
+            return ""OK""
+        case 404:
+            return ""Missing""
+        case _:
+            return ""Other"""
+LD031,js_m01,JavaScript,micro,21,1,console_log,False,"console.log(""Ready"");"
+LD032,js_m02,JavaScript,micro,28,1,const_arrow,False,const square = (x) => x * x;
+LD033,js_m03,JavaScript,micro,14,1,let_assign,True,let count = 0;
+LD034,js_m04,JavaScript,micro,17,1,var_decl,False,"var mode = ""dev"";"
+LD035,js_m05,JavaScript,micro,35,1,array_map,True,const ids = users.map((u) => u.id);
+LD036,js_m06,JavaScript,micro,33,1,array_filter,True,const ok = items.filter(Boolean);
+LD037,js_m07,JavaScript,micro,29,1,json_parse,True,const data = JSON.parse(raw);
+LD038,js_m08,JavaScript,micro,30,1,spread_copy,True,"const next = [...list, value];"
+LD039,js_m09,JavaScript,micro,30,1,ternary,False,"const tag = ok ? ""yes"" : ""no"";"
+LD040,js_m10,JavaScript,micro,31,1,template_str,True,const out = `Hi ${user.name}!`;
+LD041,js_s01,JavaScript,short,47,3,untyped_fn,False,"function multiplyPair(a, b) {
+  return a * b;
+}"
+LD042,js_s02,JavaScript,short,87,3,collision_number,False,"function addNumbers(numberList) {
+  return numberList.reduce((acc, n) => acc + n, 0);
+}"
+LD043,js_s03,JavaScript,short,77,5,try_catch,False,"try {
+  processData(payload);
+} catch (err) {
+  console.error(err.message);
+}"
+LD044,js_s04,JavaScript,short,98,4,async_fetch,True,"async function getUser(id) {
+  const res = await fetch(`/api/users/${id}`);
+  return res.json();
+}"
+LD045,js_s05,JavaScript,short,78,4,var_loop,True,"var total = 0;
+for (var i = 0; i < items.length; i++) {
+  total += items[i];
+}"
+LD046,js_s06,JavaScript,short,93,3,dom_listener,False,"document.getElementById(""save"").addEventListener(""click"", () => {
+  console.log(""saved"");
+});"
+LD047,js_s07,JavaScript,short,80,3,destructure,False,"function formatUser({ name, role = 'member' }) {
+  return `${name} (${role})`;
+}"
+LD048,js_s08,JavaScript,short,70,3,collision_select,False,"function selectTop(values, limit) {
+  return values.slice(0, limit);
+}"
+LD049,js_s09,JavaScript,short,87,3,promise_all,True,"const results = await Promise.all(
+  urls.map((u) => fetch(u).then((r) => r.text()))
+);"
+LD050,js_s10,JavaScript,short,88,2,object_keys,False,"const entries = Object.entries(scores);
+for (const [k, v] of entries) console.log(k, v);"
+LD051,js_s11,JavaScript,short,67,3,set_timeout,False,"const timer = setTimeout(() => {
+  console.log('expired');
+}, 500);"
+LD052,js_s12,JavaScript,short,75,2,nullish,False,"const timeoutMs = config.timeout ?? 3000;
+console.warn('using', timeoutMs);"
+LD053,js_i01,JavaScript,intermediate,147,11,class_basic,True,"class Cart {
+  constructor() {
+    this.items = [];
+  }
+  add(item) {
+    this.items.push(item);
+  }
+  size() {
+    return this.items.length;
+  }
+}"
+LD054,js_i02,JavaScript,intermediate,172,7,debounce,True,"function createDebounce(fn_name, delay) {
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn_name(...args), delay);
+  };
+}"
+LD055,js_i03,JavaScript,intermediate,170,8,group_reduce,True,"function groupByKey(rows, key) {
+  return rows.reduce((map, row) => {
+    const k = row[key];
+    map[k] = map[k] || [];
+    map[k].push(row);
+    return map;
+  }, {});
+}"
+LD056,js_i04,JavaScript,intermediate,194,7,express_route,False,"app.get(""/health"", async (req, res) => {
+  try {
+    res.status(200).json({ status: ""ok"", uptime: process.uptime() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});"
+LD057,js_i05,JavaScript,intermediate,164,5,local_storage,False,"function savePrefs(prefs) {
+  const raw = JSON.stringify(prefs);
+  localStorage.setItem(""prefs"", raw);
+  return JSON.parse(localStorage.getItem(""prefs"") || ""{}"");
+}"
+LD058,js_i06,JavaScript,intermediate,162,7,chunk_array,True,"function chunk(list, size) {
+  const result = [];
+  for (let i = 0; i < list.length; i += size) {
+    result.push(list.slice(i, i + size));
+  }
+  return result;
+}"
+LD059,js_i07,JavaScript,intermediate,176,10,switch_stmt,False,"function roleLabel(role) {
+  switch (role) {
+    case ""admin"":
+      return ""Administrator"";
+    case ""editor"":
+      return ""Editor"";
+    default:
+      return ""Viewer"";
+  }
+}"
+LD060,js_i08,JavaScript,intermediate,138,5,cjs_module,False,"const path = require('path');
+function joinAssets(dir, file) {
+  return path.join(dir, 'static', file);
+}
+module.exports = { joinAssets };"
+LD061,ts_m01,TypeScript,micro,29,1,typed_string,True,"const label: string = ""home"";"
+LD062,ts_m02,TypeScript,micro,27,1,typed_bool,True,let active: boolean = true;
+LD063,ts_m03,TypeScript,micro,32,1,typed_arr,True,"const ids: number[] = [1, 2, 3];"
+LD064,ts_m04,TypeScript,micro,33,1,type_status,False,"type Status = ""idle"" | ""loading"";"
+LD065,ts_m05,TypeScript,micro,31,1,as_const,False,"const dims = [10, 20] as const;"
+LD066,ts_m06,TypeScript,micro,40,1,record_type,True,"const ages: Record<string, number> = {};"
+LD067,ts_m07,TypeScript,micro,35,1,readonly_arr,True,type Names = ReadonlyArray<string>;
+LD068,ts_m08,TypeScript,micro,33,1,partial_type,False,type Patch = Partial<UserRecord>;
+LD069,ts_m09,TypeScript,micro,30,1,tuple_type,True,"type Coord = [number, number];"
+LD070,ts_m10,TypeScript,micro,36,1,non_null,False,const el = root.querySelector('a')!;
+LD071,ts_s01,TypeScript,short,91,1,typed_arrow,True,"const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));"
+LD072,ts_s02,TypeScript,short,73,5,interface_basic,True,"interface Product {
+  id: string;
+  price: number;
+  inStock?: boolean;
+}"
+LD073,ts_s03,TypeScript,short,71,3,generic_fn,True,"function firstItem<T>(items: T[]): T | undefined {
+  return items[0];
+}"
+LD074,ts_s04,TypeScript,short,53,6,enum_decl,False,"enum Direction {
+  Up = 1,
+  Down,
+  Left,
+  Right,
+}"
+LD075,ts_s05,TypeScript,short,78,3,union_fn,True,"function formatId(id: string | number): string {
+  return String(id).trim();
+}"
+LD076,ts_s06,TypeScript,short,107,4,typed_promise,True,"async function fetchText(url: string): Promise<string> {
+  const r = await fetch(url);
+  return r.text();
+}"
+LD077,ts_s07,TypeScript,short,84,3,type_guard,True,"function isString(val: unknown): val is string {
+  return typeof val === 'string';
+}"
+LD078,ts_s08,TypeScript,short,114,2,pick_util,True,"interface Account { id: number; email: string; hash: string; }
+type PublicAccount = Pick<Account, 'id' | 'email'>;"
+LD079,ts_s09,TypeScript,short,65,2,map_typed,True,"const lookup = new Map<string, number>();
+lookup.set('alpha', 1);"
+LD080,ts_s10,TypeScript,short,97,4,collision_def,True,"const def_val: boolean = false;
+function getFlag(v?: boolean): boolean {
+  return v ?? def_val;
+}"
+LD081,ts_s11,TypeScript,short,100,3,opt_param,True,"function greet(name: string, title?: string): string {
+  return title ? `${title} ${name}` : name;
+}"
+LD082,ts_s12,TypeScript,short,80,3,disc_union,True,"type ApiReply =
+  | { ok: true; data: string }
+  | { ok: false; error: string };"
+LD083,ts_i01,TypeScript,intermediate,235,11,class_private,True,"class TokenBucket {
+  private tokens: number;
+  constructor(private readonly maxTokens: number) {
+    this.tokens = maxTokens;
+  }
+  take(): boolean {
+    if (this.tokens <= 0) return false;
+    this.tokens -= 1;
+    return true;
+  }
+}"
+LD084,ts_i02,TypeScript,intermediate,121,4,generic_repo,True,"interface Repo<T extends { id: string }> {
+  findById(id: string): Promise<T | null>;
+  save(entity: T): Promise<void>;
+}"
+LD085,ts_i03,TypeScript,intermediate,168,6,mapped_type,True,"type Nullable<T> = { [K in keyof T]: T[K] | null };
+interface Profile {
+  user: string;
+  score: number;
+}
+const draft: Nullable<Profile> = { user: null, score: null };"
+LD086,ts_i04,TypeScript,intermediate,211,7,exhaust_switch,True,"type Shape = { kind: 'circle'; r: number } | { kind: 'sq'; s: number };
+function area(s: Shape): number {
+  switch (s.kind) {
+    case 'circle': return Math.PI * s.r * s.r;
+    case 'sq': return s.s * s.s;
+  }
+}"
+LD087,ts_i05,TypeScript,intermediate,200,5,fn_overload,True,"function parse(raw: string): number;
+function parse(raw: string[]): number[];
+function parse(raw: string | string[]): number | number[] {
+  return Array.isArray(raw) ? raw.map(Number) : Number(raw);
+}"
+LD088,ts_i06,TypeScript,intermediate,136,4,event_emitter,True,"type Handler<T> = (payload: T) => void;
+function emit<T>(handlers: Handler<T>[], data: T): void {
+  for (const h of handlers) h(data);
+}"
+LD089,ts_i07,TypeScript,intermediate,144,6,config_readonly,True,"interface AppCfg {
+  readonly host: string;
+  readonly port: number;
+  debug?: boolean;
+}
+const cfg: AppCfg = { host: 'localhost', port: 8080 };"
+LD090,ts_i08,TypeScript,intermediate,187,5,export_helper,True,"export function indexBy<T>(rows: T[], keyFn: (row: T) => string): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const row of rows) out[keyFn(row)] = row;
+  return out;
+}"
+LD091,java_m01,Java,micro,27,1,println,False,"System.out.println(""Done"");"
+LD092,java_m02,Java,micro,23,1,var_string,True,"String title = ""Notes"";"
+LD093,java_m03,Java,micro,39,1,arraylist,True,List<String> names = new ArrayList<>();
+LD094,java_m04,Java,micro,38,1,hashmap,True,"Map<String, Long> m = new HashMap<>();"
+LD095,java_m05,Java,micro,26,1,import_util,False,import java.util.Optional;
+LD096,java_m06,Java,micro,35,1,final_const,False,private static final int MAX = 100;
+LD097,java_m07,Java,micro,39,1,string_builder,False,StringBuilder sb = new StringBuilder();
+LD098,java_m08,Java,micro,36,1,scanner,False,Scanner sc = new Scanner(System.in);
+LD099,java_m09,Java,micro,39,1,stream_filter,True,xs.stream().filter(n -> n > 0).count();
+LD100,java_m10,Java,micro,37,1,boolean_flag,True,boolean ok = Boolean.parseBoolean(s);
+LD101,java_s01,Java,short,98,3,standalone_method,True,"public String fullName(String first, String last) {
+    return first.trim() + "" "" + last.trim();
+}"
+LD102,java_s02,Java,short,93,5,try_catch,False,"try {
+    return Integer.parseInt(raw);
+} catch (NumberFormatException ex) {
+    return -1;
+}"
+LD103,java_s03,Java,short,93,5,enhanced_for,True,"int total = 0;
+for (int number : numbers) {
+    total += number;
+}
+System.out.println(total);"
+LD104,java_s04,Java,short,115,3,record_decl,True,"public record Coordinate(double lat, double lon) {
+    public boolean isOrigin() { return lat == 0 && lon == 0; }
+}"
+LD105,java_s05,Java,short,80,3,stream_map,True,"List<String> upper = items.stream()
+    .map(String::toUpperCase)
+    .toList();"
+LD106,java_s06,Java,short,72,4,override_method,True,"@Override
+public String toString() {
+    return ""User{id="" + id + ""}"";
+}"
+LD107,java_s07,Java,short,91,2,optional_use,True,"Optional<String> found = Optional.ofNullable(raw);
+String result = found.orElse(""unknown"");"
+LD108,java_s08,Java,short,108,5,switch_expr,True,"String label = switch (code) {
+    case 200 -> ""OK"";
+    case 404 -> ""Not Found"";
+    default -> ""Error"";
+};"
+LD109,java_s09,Java,short,91,2,equals_check,True,"boolean same = Objects.equals(expected, actual);
+if (!same) System.out.println(""Mismatch"");"
+LD110,java_s10,Java,short,85,3,try_resources,False,"try (BufferedReader br = Files.newBufferedReader(path)) {
+    return br.readLine();
+}"
+LD111,java_s11,Java,short,100,4,enum_simple,True,"public enum Priority {
+    LOW, MEDIUM, HIGH;
+    public boolean urgent() { return this == HIGH; }
+}"
+LD112,java_s12,Java,short,74,2,string_join,True,"String csv = String.join("","", users);
+System.out.println(""Users: "" + csv);"
+LD113,java_i01,Java,intermediate,205,9,class_ctor,True,"public class Ledger {
+    private int balance;
+    public Ledger(int initial) {
+        this.balance = initial;
+    }
+    public void credit(int amount) {
+        if (amount > 0) balance += amount;
+    }
+}"
+LD114,java_i02,Java,intermediate,198,8,interface_impl,True,"public interface Validator<T> {
+    boolean isValid(T value);
+}
+class NonEmpty implements Validator<String> {
+    public boolean isValid(String v) {
+        return v != null && !v.isBlank();
+    }
+}"
+LD115,java_i03,Java,intermediate,205,7,map_counting,True,"public Map<String, Integer> countWords(String[] words) {
+    Map<String, Integer> map = new HashMap<>();
+    for (String w : words) {
+        map.put(w, map.getOrDefault(w, 0) + 1);
+    }
+    return map;
+}"
+LD116,java_i04,Java,intermediate,159,4,stream_group,True,"Map<Integer, List<String>> byLen = items.stream()
+    .filter(Objects::nonNull)
+    .collect(Collectors.groupingBy(String::length));
+System.out.println(byLen);"
+LD117,java_i05,Java,intermediate,126,3,thread_run,False,"ExecutorService pool = Executors.newFixedThreadPool(2);
+pool.submit(() -> System.out.println(""worker task""));
+pool.shutdown();"
+LD118,java_i06,Java,intermediate,190,7,custom_exc,True,"public class AppException extends RuntimeException {
+    private final int status;
+    public AppException(int status, String msg) {
+        super(msg);
+        this.status = status;
+    }
+}"
+LD119,java_i07,Java,intermediate,160,3,comparator,True,"List<String> sorted = new ArrayList<>(users);
+sorted.sort(Comparator.comparingInt(String::length).thenComparing(String::compareTo));
+System.out.println(sorted);"
+LD120,java_i08,Java,intermediate,205,6,generic_pair,True,"public class Pair<A, B> {
+    private final A first;
+    private final B second;
+    public Pair(A first, B second) { this.first = first; this.second = second; }
+    public A getFirst() { return first; }
+}"
+LD121,cpp_m01,C++,micro,19,1,include_iostream,False,#include <iostream>
+LD122,cpp_m02,C++,micro,18,1,cin_read,True,std::cin >> count;
+LD123,cpp_m03,C++,micro,38,1,auto_lambda,False,auto sq = [](int x) { return x * x; };
+LD124,cpp_m04,C++,micro,36,1,unique_ptr,False,auto p = std::make_unique<Widget>();
+LD125,cpp_m05,C++,micro,33,1,constexpr_val,False,constexpr double PI = 3.14159265;
+LD126,cpp_m06,C++,micro,20,1,namespace_std,False,using namespace std;
+LD127,cpp_m07,C++,micro,26,1,string_view,False,std::string_view sv = raw;
+LD128,cpp_m08,C++,micro,38,1,optional_cpp,False,std::optional<int> res = std::nullopt;
+LD129,cpp_m09,C++,micro,32,1,cout_val,True,"cout << ""sum="" << total << endl;"
+LD130,cpp_m10,C++,micro,36,1,pair_make,True,"auto kv = std::make_pair(id, score);"
+LD131,cpp_s01,C++,short,96,4,template_no_std,True,"template<typename T>
+T clamp_min(T value, T floor) {
+    return value < floor ? floor : value;
+}"
+LD132,cpp_s02,C++,short,95,6,main_cout,False,"#include <iostream>
+int main() {
+    int x = 7;
+    std::cout << x * x << ""\n"";
+    return 0;
+}"
+LD133,cpp_s03,C++,short,64,3,range_for_ref,True,"for (const auto& item : items) {
+    std::cout << item << "" "";
+}"
+LD134,cpp_s04,C++,short,115,7,class_no_std,True,"class Box {
+public:
+    explicit Box(int w) : w_(w) {}
+    int width() const { return w_; }
+private:
+    int w_;
+};"
+LD135,cpp_s05,C++,short,88,2,unordered_map,True,"std::unordered_map<std::string, int> counts;
+for (const auto& key : keys) ++counts[key];"
+LD136,cpp_s06,C++,short,78,2,smart_ptr_fn,False,"auto node = std::make_shared<Node>(42);
+std::cout << node.use_count() << '\n';"
+LD137,cpp_s07,C++,short,73,2,struct_binding,False,"auto [first, second] = std::make_pair(1, 2);
+std::cout << first + second;"
+LD138,cpp_s08,C++,short,83,5,nullptr_ref,False,"void reset(int* ptr) noexcept {
+    if (ptr != nullptr) {
+        *ptr = 0;
+    }
+}"
+LD139,cpp_s09,C++,short,76,3,sort_lambda,False,"std::sort(nums.begin(), nums.end(), [](int a, int b) {
+    return a > b;
+});"
+LD140,cpp_s10,C++,short,91,4,fstream_read,True,"#include <fstream>
+std::ifstream in(""input.txt"");
+std::string line;
+std::getline(in, line);"
+LD141,cpp_s11,C++,short,74,3,exception_cpp,False,"if (divisor == 0) {
+    throw std::invalid_argument(""division by zero"");
+}"
+LD142,cpp_s12,C++,short,60,5,enum_class,True,"enum class Mode : uint8_t {
+    Fast,
+    Safe,
+    Debug
+};"
+LD143,cpp_i01,C++,intermediate,176,7,template_class,True,"template<typename T>
+class Stack {
+    std::vector<T> buf_;
+public:
+    void push(const T& v) { buf_.push_back(v); }
+    bool empty() const noexcept { return buf_.empty(); }
+};"
+LD144,cpp_i02,C++,intermediate,142,6,raii_guard,True,"class ScopeFlag {
+    bool& flag_;
+public:
+    explicit ScopeFlag(bool& f) : flag_(f) { flag_ = true; }
+    ~ScopeFlag() { flag_ = false; }
+};"
+LD145,cpp_i03,C++,intermediate,179,8,virtual_poly,False,"struct Shape {
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+struct Rect : Shape {
+    double w, h;
+    double area() const override { return w * h; }
+};"
+LD146,cpp_i04,C++,intermediate,206,6,algo_accum,True,"#include <numeric>
+double mean_value(const std::vector<double>& data) {
+    if (data.empty()) return 0.0;
+    double total = std::accumulate(data.begin(), data.end(), 0.0);
+    return total / data.size();
+}"
+LD147,cpp_i05,C++,intermediate,181,10,mutex_lock,True,"#include <mutex>
+class Counter {
+    mutable std::mutex mtx_;
+    int count_ = 0;
+public:
+    void inc() {
+        std::lock_guard<std::mutex> lock(mtx_);
+        ++count_;
+    }
+};"
+LD148,cpp_i06,C++,intermediate,238,7,optional_parse,False,"#include <optional>
+std::optional<int> find_index(const std::vector<int>& values, int target) {
+    for (size_t i = 0; i < values.size(); ++i) {
+        if (values[i] == target) return static_cast<int>(i);
+    }
+    return std::nullopt;
+}"
+LD149,cpp_i07,C++,intermediate,149,6,namespace_fn,False,"namespace mathx {
+constexpr int abs_val(int n) noexcept {
+    return n < 0 ? -n : n;
+}
+bool is_even(int n) noexcept { return abs_val(n) % 2 == 0; }
+}"
+LD150,cpp_i08,C++,intermediate,171,8,cin_main,True,"#include <iostream>
+#include <string>
+int main() {
+    std::string user;
+    std::getline(std::cin, user);
+    std::cout << ""Hello, "" << user << std::endl;
+    return 0;
+}"
+LD151,c_m01,C,micro,18,1,include_stdio,False,#include <stdio.h>
+LD152,c_m02,C,micro,20,1,scanf_basic,True,"scanf(""%d"", &value);"
+LD153,c_m03,C,micro,35,1,malloc_basic,False,int *buf = malloc(n * sizeof(int));
+LD154,c_m04,C,micro,17,1,puts_call,False,"puts(""Finished"");"
+LD155,c_m05,C,micro,23,1,define_macro,False,#define BUFFER_SIZE 256
+LD156,c_m06,C,micro,22,1,free_null,False,free(ptr); ptr = NULL;
+LD157,c_m07,C,micro,26,1,strlen_call,False,size_t len = strlen(text);
+LD158,c_m08,C,micro,23,1,char_array,False,"char msg[32] = ""ready"";"
+LD159,c_m09,C,micro,34,1,fopen_call,True,"FILE *fp = fopen(""data.txt"", ""r"");"
+LD160,c_m10,C,micro,28,1,memset_call,False,"memset(arr, 0, sizeof(arr));"
+LD161,c_s01,C,short,102,5,pointer_swap,False,"void swap_ints(int *left, int *right) {
+    int temp = *left;
+    *left = *right;
+    *right = temp;
+}"
+LD162,c_s02,C,short,92,5,for_sum_printf,True,"int sum = 0;
+for (int i = 0; i < count; i++) {
+    sum += arr[i];
+}
+printf(""Sum=%d\n"", sum);"
+LD163,c_s03,C,short,97,5,string_copy,False,"size_t my_strlen(const char *s) {
+    size_t n = 0;
+    while (s[n] != '\0') n++;
+    return n;
+}"
+LD164,c_s04,C,short,100,5,struct_point,False,"struct Point {
+    double x;
+    double y;
+};
+double manhattan(struct Point p) { return p.x + p.y; }"
+LD165,c_s05,C,short,106,5,argc_argv,False,"int main(int argc, char **argv) {
+    if (argc < 2) return 1;
+    printf(""%s\n"", argv[1]);
+    return 0;
+}"
+LD166,c_s06,C,short,81,4,fgets_stdin,False,"char line[128];
+if (fgets(line, sizeof(line), stdin) != NULL) {
+    puts(line);
+}"
+LD167,c_s07,C,short,77,2,enum_c,False,"enum State { IDLE = 0, RUNNING = 1, STOPPED = 2 };
+enum State current = IDLE;"
+LD168,c_s08,C,short,99,5,realloc_guard,True,"int *grown = realloc(data, new_cap * sizeof(int));
+if (!grown) {
+    free(data);
+    return NULL;
+}"
+LD169,c_s09,C,short,84,4,strcmp_branch,False,"if (strcmp(flag, ""--help"") == 0) {
+    puts(""Usage: app [options]"");
+    return 0;
+}"
+LD170,c_s10,C,short,94,5,switch_c,False,"switch (op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    default: return 0;
+}"
+LD171,c_s11,C,short,69,2,bitwise,True,"unsigned int mask = (1U << bit);
+unsigned int result = flags & ~mask;"
+LD172,c_s12,C,short,113,2,typedef_cb,False,"typedef int (*cmp_fn)(const void *, const void *);
+static int cmp_int(const void *a, const void *b) { return 0; }"
+LD173,c_i01,C,intermediate,250,11,file_read_loop,False,"#include <stdio.h>
+int count_newlines(const char *path) {
+    FILE *fp = fopen(path, ""r"");
+    if (!fp) return -1;
+    int ch, lines = 0;
+    while ((ch = fgetc(fp)) != EOF) {
+        if (ch == '\n') lines++;
+    }
+    fclose(fp);
+    return lines;
+}"
+LD174,c_i02,C,intermediate,192,8,array_reverse,True,"void reverse_array(int *items, size_t n) {
+    size_t i = 0, j = n ? n - 1 : 0;
+    while (i < j) {
+        int tmp = items[i];
+        items[i++] = items[j];
+        items[j--] = tmp;
+    }
+}"
+LD175,c_i03,C,intermediate,202,10,calloc_struct,True,"#include <stdlib.h>
+typedef struct {
+    int id;
+    double balance;
+} Account;
+Account *new_account(int id) {
+    Account *acc = calloc(1, sizeof(Account));
+    if (acc) acc->id = id;
+    return acc;
+}"
+LD176,c_i04,C,intermediate,152,5,macro_clamp,False,"#include <stddef.h>
+#define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
+int sanitize_number(int n) {
+    return CLAMP(n, 0, 100);
+}"
+LD177,c_i05,C,intermediate,184,7,memcpy_buf,True,"#include <string.h>
+int copy_packet(char *dst, size_t cap, const char *src, size_t len) {
+    if (len >= cap) return -1;
+    memcpy(dst, src, len);
+    dst[len] = '\0';
+    return 0;
+}"
+LD178,c_i06,C,intermediate,195,9,linked_len,True,"struct Node {
+    int value;
+    struct Node *next;
+};
+size_t list_length(const struct Node *head) {
+    size_t count = 0;
+    for (; head != NULL; head = head->next) count++;
+    return count;
+}"
+LD179,c_i07,C,intermediate,154,5,fprintf_err,False,"#include <stdio.h>
+void report_error(const char *msg, int code) {
+    fprintf(stderr, ""ERR(%d): %s\n"", code, msg ? msg : ""unknown"");
+    fflush(stderr);
+}"
+LD180,c_i08,C,intermediate,221,6,qsort_use,False,"#include <stdlib.h>
+int cmp_asc(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
+void sort_nums(int *arr, size_t n) { qsort(arr, n, sizeof(int), cmp_asc); }"
+LD181,go_m01,Go,micro,27,1,fmt_printf,True,"fmt.Printf(""n=%d\n"", count)"
+LD182,go_m02,Go,micro,20,1,short_var,True,result := len(items)
+LD183,go_m03,Go,micro,29,1,make_map,True,seen := make(map[string]bool)
+LD184,go_m04,Go,micro,26,1,make_slice,False,"buf := make([]byte, 0, 64)"
+LD185,go_m05,Go,micro,21,1,go_routine,False,go handleClient(conn)
+LD186,go_m06,Go,micro,23,1,defer_close,False,defer resp.Body.Close()
+LD187,go_m07,Go,micro,23,1,chan_make,False,"ch := make(chan int, 8)"
+LD188,go_m08,Go,micro,27,1,append_slice,True,"users = append(users, name)"
+LD189,go_m09,Go,micro,12,1,package_main,False,package main
+LD190,go_m10,Go,micro,28,1,err_check,False,if err != nil { return err }
+LD191,go_s01,Go,short,48,3,func_no_pkg,False,"func multiply(x, y int) int {
+    return x * y
+}"
+LD192,go_s02,Go,short,60,3,multi_return,False,"func divMod(a, b int) (int, int) {
+    return a / b, a % b
+}"
+LD193,go_s03,Go,short,65,4,range_loop,True,"total := 0
+for _, number := range numbers {
+    total += number
+}"
+LD194,go_s04,Go,short,78,4,struct_tag,True,"type User struct {
+    ID   int    `json:""id""`
+    Name string `json:""name""`
+}"
+LD195,go_s05,Go,short,66,3,method_recv,True,"func (s *Stack) Push(val int) {
+    s.data = append(s.data, val)
+}"
+LD196,go_s06,Go,short,69,6,switch_go,False,"switch status {
+case 200:
+    return ""ok""
+default:
+    return ""err""
+}"
+LD197,go_s07,Go,short,76,5,goroutine_fn,False,"done := make(chan struct{})
+go func() {
+    defer close(done)
+    work()
+}()"
+LD198,go_s08,Go,short,55,4,map_ok,False,"val, ok := lookup[""key""]
+if !ok {
+    val = ""default""
+}"
+LD199,go_s09,Go,short,79,6,select_chan,True,"select {
+case v := <-ch:
+    fmt.Println(v)
+default:
+    fmt.Println(""empty"")
+}"
+LD200,go_s10,Go,short,62,2,strings_join,True,"joined := strings.Join(items, "","")
+fmt.Println(""CSV:"", joined)"
+LD201,go_s11,Go,short,64,3,error_wrap,False,"if port <= 0 {
+    return fmt.Errorf(""invalid port: %d"", port)
+}"
+LD202,go_s12,Go,short,63,2,init_slice,False,"scores := []int{10, 20, 30}
+fmt.Println(scores[0], len(scores))"
+LD203,go_i01,Go,intermediate,192,5,http_handler,False,"func healthHandler(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set(""Content-Type"", ""application/json"")
+    w.WriteHeader(http.StatusOK)
+    _, _ = w.Write([]byte(`{""ok"":true}`))
+}"
+LD204,go_i02,Go,intermediate,220,10,interface_go,True,"type Store interface {
+    Get(key string) (string, bool)
+    Set(key, value string)
+}
+func FetchOrDefault(s Store, k, fallback string) string {
+    if v, ok := s.Get(k); ok {
+        return v
+    }
+    return fallback
+}"
+LD205,go_i03,Go,intermediate,207,9,filter_generic,True,"func Filter[T any](items []T, keep func(T) bool) []T {
+    out := make([]T, 0, len(items))
+    for _, v := range items {
+        if keep(v) {
+            out = append(out, v)
+        }
+    }
+    return out
+}"
+LD206,go_i04,Go,intermediate,160,9,waitgroup,True,"var wg sync.WaitGroup
+for _, url := range urls {
+    wg.Add(1)
+    go func(target string) {
+        defer wg.Done()
+        fetch(target)
+    }(url)
+}
+wg.Wait()"
+LD207,go_i05,Go,intermediate,163,7,json_unmarshal,True,"func decodeUser(raw []byte) (User, error) {
+    var u User
+    if err := json.Unmarshal(raw, &u); err != nil {
+        return User{}, err
+    }
+    return u, nil
+}"
+LD208,go_i06,Go,intermediate,177,6,context_timeout,False,"func runWithTimeout(parent context.Context, d time.Duration) error {
+    ctx, cancel := context.WithTimeout(parent, d)
+    defer cancel()
+    <-ctx.Done()
+    return ctx.Err()
+}"
+LD209,go_i07,Go,intermediate,215,12,pkg_math,False,"package mathkit
+
+func Average(values []float64) float64 {
+    if len(values) == 0 {
+        return 0
+    }
+    sum := 0.0
+    for _, v := range values {
+        sum += v
+    }
+    return sum / float64(len(values))
+}"
+LD210,go_i08,Go,intermediate,233,11,dedup_slice,True,"func Unique(list []string) []string {
+    seen := map[string]bool{}
+    res := []string{}
+    for _, s := range list {
+        if !seen[s] {
+            seen[s] = true
+            res = append(res, s)
+        }
+    }
+    return res
+}"
+LD211,rs_m01,Rust,micro,17,1,println_macro,False,"println!(""Done"");"
+LD212,rs_m02,Rust,micro,28,1,eprintln_macro,False,"eprintln!(""error: {}"", msg);"
+LD213,rs_m03,Rust,micro,29,1,vec_macro,True,"let items = vec![1, 2, 3, 4];"
+LD214,rs_m04,Rust,micro,25,1,let_mut,True,let mut count: usize = 0;
+LD215,rs_m05,Rust,micro,29,1,string_from,True,"let s = String::from(""rust"");"
+LD216,rs_m06,Rust,micro,27,1,unwrap_or,False,let val = opt.unwrap_or(0);
+LD217,rs_m07,Rust,micro,31,1,use_std,False,use std::collections::BTreeMap;
+LD218,rs_m08,Rust,micro,13,1,ok_return,True,Ok(total * 2)
+LD219,rs_m09,Rust,micro,31,1,format_macro,True,"let tag = format!(""id-{}"", id);"
+LD220,rs_m10,Rust,micro,25,1,assert_eq,False,"assert_eq!(square(3), 9);"
+LD221,rs_s01,Rust,short,62,3,fn_no_pub,False,"fn add_pair(left: i32, right: i32) -> i32 {
+    left + right
+}"
+LD222,rs_s02,Rust,short,70,4,match_option,False,"match user_age {
+    Some(age) if age >= 18 => true,
+    _ => false,
+}"
+LD223,rs_s03,Rust,short,64,1,iter_map_collect,True,let doubled: Vec<i32> = numbers.iter().map(|n| n * 2).collect();
+LD224,rs_s04,Rust,short,64,5,struct_derive,False,"#[derive(Debug, Clone)]
+struct Point {
+    x: f64,
+    y: f64,
+}"
+LD225,rs_s05,Rust,short,117,4,result_qmark,True,"fn read_config(path: &str) -> std::io::Result<String> {
+    let text = std::fs::read_to_string(path)?;
+    Ok(text)
+}"
+LD226,rs_s06,Rust,short,64,3,if_let,False,"if let Some(name) = maybe_name {
+    println!(""Hi, {}"", name);
+}"
+LD227,rs_s07,Rust,short,88,4,closure_filter,False,"let positive: Vec<i32> = values
+    .into_iter()
+    .filter(|&v| v > 0)
+    .collect();"
+LD228,rs_s08,Rust,short,69,5,enum_rs,True,"enum Msg {
+    Quit,
+    Move { x: i32, y: i32 },
+    Text(String),
+}"
+LD229,rs_s09,Rust,short,71,5,impl_basic,True,"impl Counter {
+    fn new() -> Self {
+        Self { count: 0 }
+    }
+}"
+LD230,rs_s10,Rust,short,62,4,slice_pattern,False,"match slice {
+    [head, ..] => Some(*head),
+    [] => None,
+}"
+LD231,rs_s11,Rust,short,85,2,str_split,False,"let parts: Vec<&str> = line.trim().split(',').collect();
+println!(""{}"", parts.len());"
+LD232,rs_s12,Rust,short,71,5,for_range_rs,False,"let mut sum = 0;
+for i in 1..=10 {
+    sum += i;
+}
+println!(""{}"", sum);"
+LD233,rs_i01,Rust,intermediate,223,13,impl_methods,True,"struct Bucket {
+    items: Vec<i32>,
+}
+impl Bucket {
+    fn push_pos(&mut self, n: i32) {
+        if n > 0 {
+            self.items.push(n);
+        }
+    }
+    fn sum(&self) -> i32 {
+        self.items.iter().sum()
+    }
+}"
+LD234,rs_i02,Rust,intermediate,166,8,trait_impl,True,"trait Describe {
+    fn summary(&self) -> String;
+}
+impl Describe for User {
+    fn summary(&self) -> String {
+        format!(""{} (#{})"", self.name, self.id)
+    }
+}"
+LD235,rs_i03,Rust,intermediate,186,4,parse_result,True,"fn parse_positive(raw: &str) -> Result<u32, String> {
+    let n: i32 = raw.trim().parse().map_err(|e| format!(""{e}""))?;
+    if n > 0 { Ok(n as u32) } else { Err(""must be > 0"".into()) }
+}"
+LD236,rs_i04,Rust,intermediate,208,8,entry_api,True,"use std::collections::HashMap;
+fn tally(words: &[&str]) -> HashMap<String, usize> {
+    let mut map = HashMap::new();
+    for &w in words {
+        *map.entry(w.to_string()).or_insert(0) += 1;
+    }
+    map
+}"
+LD237,rs_i05,Rust,intermediate,187,7,generic_trait,True,"fn largest<T: PartialOrd + Copy>(list: &[T]) -> Option<T> {
+    let mut best = *list.first()?;
+    for &item in &list[1..] {
+        if item > best { best = item; }
+    }
+    Some(best)
+}"
+LD238,rs_i06,Rust,intermediate,140,7,lifetime_fn,False,"fn longer<'a>(left: &'a str, right: &'a str) -> &'a str {
+    if left.len() >= right.len() {
+        left
+    } else {
+        right
+    }
+}"
+LD239,rs_i07,Rust,intermediate,190,8,match_enum,False,"fn label(code: u16) -> &'static str {
+    match code {
+        200..=299 => ""success"",
+        400..=499 => ""client_error"",
+        500..=599 => ""server_error"",
+        _ => ""other"",
+    }
+}"
+LD240,rs_i08,Rust,intermediate,163,9,unit_test_mod,True,"#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn checks_sum() {
+        let total: i32 = [1, 2, 3].iter().sum();
+        assert_eq!(total, 6);
+    }
+}"
+LD241,sql_m01,SQL,micro,30,1,lower_select,True,select * from orders limit 10;
+LD242,sql_m02,SQL,micro,30,1,upper_count,True,SELECT COUNT(*) FROM invoices;
+LD243,sql_m03,SQL,micro,34,1,lower_delete,True,delete from sessions where id = 9;
+LD244,sql_m04,SQL,micro,32,1,lower_update,True,update users set active = false;
+LD245,sql_m05,SQL,micro,36,1,distinct_col,True,SELECT DISTINCT country FROM buyers;
+LD246,sql_m06,SQL,micro,31,1,drop_table,False,DROP TABLE IF EXISTS temp_logs;
+LD247,sql_m07,SQL,micro,29,1,truncate,False,TRUNCATE TABLE audit_staging;
+LD248,sql_m08,SQL,micro,34,1,create_index,True,CREATE INDEX idx_user ON logs(id);
+LD249,sql_m09,SQL,micro,38,1,lower_insert,False,insert into tags (name) values ('go');
+LD250,sql_m10,SQL,micro,31,1,show_max,True,SELECT MAX(price) FROM catalog;
+LD251,sql_s01,SQL,short,79,4,lower_where,True,"select id, title
+from articles
+where published = true
+order by created_at desc;"
+LD252,sql_s02,SQL,short,76,3,join_upper,True,"SELECT u.name, o.total
+FROM users u
+INNER JOIN orders o ON o.user_id = u.id;"
+LD253,sql_s03,SQL,short,91,4,group_lower,True,"select category, avg(price) as avg_price
+from items
+group by category
+having count(*) >= 3;"
+LD254,sql_s04,SQL,short,82,2,insert_multi,False,"INSERT INTO roles (name, level)
+VALUES ('viewer', 1), ('editor', 2), ('admin', 3);"
+LD255,sql_s05,SQL,short,76,3,update_where,False,"UPDATE subscriptions
+SET status = 'expired'
+WHERE expires_at < CURRENT_DATE;"
+LD256,sql_s06,SQL,short,70,4,create_tbl_short,True,"CREATE TABLE notes (
+    id INT PRIMARY KEY,
+    body TEXT NOT NULL
+);"
+LD257,sql_s07,SQL,short,62,2,alter_table,False,"ALTER TABLE customers
+ADD COLUMN phone VARCHAR(20) DEFAULT '';"
+LD258,sql_s08,SQL,short,84,2,subquery_in,True,"SELECT name FROM employees
+WHERE dept_id IN (SELECT id FROM depts WHERE active = 1);"
+LD259,sql_s09,SQL,short,70,2,between_query,True,"select order_id, amount from payments
+where amount between 50 and 200;"
+LD260,sql_s10,SQL,short,69,3,like_query,True,"SELECT email FROM contacts
+WHERE email LIKE '%@example.com'
+LIMIT 25;"
+LD261,sql_s11,SQL,short,79,2,coalesce_fn,True,"SELECT id, COALESCE(nickname, full_name, 'anon') AS display_name
+FROM profiles;"
+LD262,sql_s12,SQL,short,60,3,union_query,True,"SELECT email FROM staff
+UNION
+SELECT email FROM contractors;"
+LD263,sql_i01,SQL,intermediate,204,9,cte_lower,True,"with paid_orders as (
+    select user_id, sum(amount) as spent
+    from orders
+    where status = 'paid'
+    group by user_id
+)
+select u.email, p.spent
+from users u
+join paid_orders p on p.user_id = u.id;"
+LD264,sql_i02,SQL,intermediate,157,7,window_rank,True,"SELECT
+    region,
+    rep_name,
+    revenue,
+    RANK() OVER (PARTITION BY region ORDER BY revenue DESC) AS rnk
+FROM sales_summary
+WHERE fiscal_year = 2026;"
+LD265,sql_i03,SQL,intermediate,173,8,case_when,True,"SELECT
+    account_id,
+    CASE
+        WHEN balance >= 10000 THEN 'platinum'
+        WHEN balance >= 1000 THEN 'gold'
+        ELSE 'standard'
+    END AS tier
+FROM accounts;"
+LD266,sql_i04,SQL,intermediate,216,7,create_schema,True,"CREATE TABLE shipments (
+    shipment_id BIGINT PRIMARY KEY,
+    order_id BIGINT NOT NULL REFERENCES orders(id),
+    carrier VARCHAR(40) NOT NULL,
+    shipped_at TIMESTAMP,
+    status VARCHAR(20) DEFAULT 'pending'
+);"
+LD267,sql_i05,SQL,intermediate,176,7,left_join_null,True,"SELECT c.id, c.company_name
+FROM customers c
+LEFT JOIN orders o
+    ON o.customer_id = c.id
+    AND o.created_at >= '2026-01-01'
+WHERE o.id IS NULL
+ORDER BY c.company_name ASC;"
+LD268,sql_i06,SQL,intermediate,172,6,lag_window,True,"SELECT
+    day,
+    active_users,
+    active_users - LAG(active_users) OVER (ORDER BY day) AS delta_users
+FROM daily_metrics
+WHERE day >= CURRENT_DATE - INTERVAL '30 days';"
+LD269,sql_i07,SQL,intermediate,171,6,view_ddl,True,"CREATE VIEW active_members AS
+SELECT m.id, m.email, p.plan_name
+FROM members m
+INNER JOIN plans p ON p.id = m.plan_id
+WHERE m.cancelled_at IS NULL
+  AND m.verified = TRUE;"
+LD270,sql_i08,SQL,intermediate,176,4,upsert_pg,False,"INSERT INTO feature_flags (flag_key, enabled, updated_at)
+VALUES ('dark_mode', TRUE, NOW())
+ON CONFLICT (flag_key)
+DO UPDATE SET enabled = EXCLUDED.enabled, updated_at = NOW();"
+LD271,web_m01,HTML/CSS,micro,29,1,html_only,False,"<a href=""/home"">Dashboard</a>"
+LD272,web_m02,HTML/CSS,micro,31,1,html_only,False,"<img src=""logo.png"" alt=""Logo"">"
+LD273,web_m03,HTML/CSS,micro,33,1,html_only,False,<ul><li>One</li><li>Two</li></ul>
+LD274,web_m04,HTML/CSS,micro,29,1,html_only,False,"<input type=""email"" required>"
+LD275,web_m05,HTML/CSS,micro,38,1,html_only,False,<footer><small>© 2026</small></footer>
+LD276,web_m06,HTML/CSS,micro,34,1,css_only,False,h1 { font-size: 2rem; margin: 0; }
+LD277,web_m07,HTML/CSS,micro,26,1,css_only,False,.muted { color: #64748b; }
+LD278,web_m08,HTML/CSS,micro,27,1,css_only,False,#hero { min-height: 60vh; }
+LD279,web_m09,HTML/CSS,micro,39,1,css_only,False,a:hover { text-decoration: underline; }
+LD280,web_m10,HTML/CSS,micro,38,1,css_only,False,img { max-width: 100%; height: auto; }
+LD281,web_s01,HTML/CSS,short,80,4,html_only,False,"<nav aria-label=""Main"">
+  <a href=""/"">Home</a>
+  <a href=""/docs"">Docs</a>
+</nav>"
+LD282,web_s02,HTML/CSS,short,80,2,html_only,True,"<label for=""pwd"">Password</label>
+<input id=""pwd"" type=""password"" minlength=""8"">"
+LD283,web_s03,HTML/CSS,short,117,4,html_only,False,"<table>
+  <thead><tr><th>Item</th><th>Qty</th></tr></thead>
+  <tbody><tr><td>Pen</td><td>4</td></tr></tbody>
+</table>"
+LD284,web_s04,HTML/CSS,short,98,4,html_only,False,"<figure>
+  <img src=""chart.svg"" alt=""Sales chart"">
+  <figcaption>Q4 Revenue</figcaption>
+</figure>"
+LD285,web_s05,HTML/CSS,short,106,4,html_only,True,"<select name=""role"">
+  <option value=""user"">User</option>
+  <option value=""admin"">Admin</option>
+</select>"
+LD286,web_s06,HTML/CSS,short,90,4,html_only,False,"<details>
+  <summary>Read more</summary>
+  <p>Extra technical details here.</p>
+</details>"
+LD287,web_s07,HTML/CSS,short,80,5,css_only,False,".grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}"
+LD288,web_s08,HTML/CSS,short,84,5,css_only,False,".pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+}"
+LD289,web_s09,HTML/CSS,short,88,5,css_only,False,":root {
+  --brand: #2563eb;
+  --surface: #f8fafc;
+}
+body { background: var(--surface); }"
+LD290,web_s10,HTML/CSS,short,87,4,css_only,False,"@media (max-width: 640px) {
+  .sidebar { display: none; }
+  .content { width: 100%; }
+}"
+LD291,web_s11,HTML/CSS,short,96,2,mixed,True,"<style>.alert { color: #991b1b; font-weight: 600; }</style>
+<div class=""alert"">Check input</div>"
+LD292,web_s12,HTML/CSS,short,100,2,mixed,True,"<style>.row { display: flex; gap: 8px; }</style>
+<div class=""row""><span>A</span><span>B</span></div>"
+LD293,web_i01,HTML/CSS,intermediate,224,8,html_only,True,"<form action=""/signup"" method=""post"">
+  <fieldset>
+    <legend>Sign Up</legend>
+    <input type=""text"" name=""user"" required>
+    <input type=""email"" name=""email"">
+    <button type=""submit"">Join</button>
+  </fieldset>
+</form>"
+LD294,web_i02,HTML/CSS,intermediate,225,8,html_only,True,"<article class=""post"">
+  <header>
+    <h2>Release Notes</h2>
+    <time datetime=""2026-12-21"">Dec 21, 2026</time>
+  </header>
+  <p>Improved latency and added export support.</p>
+  <a href=""/notes"">Full changelog</a>
+</article>"
+LD295,web_i03,HTML/CSS,intermediate,218,9,html_only,True,"<main id=""app"">
+  <aside class=""menu"">
+    <ul>
+      <li><a href=""#overview"">Overview</a></li>
+      <li><a href=""#metrics"">Metrics</a></li>
+      <li><a href=""#settings"">Settings</a></li>
+    </ul>
+  </aside>
+</main>"
+LD296,web_i04,HTML/CSS,intermediate,243,9,css_only,False,"@keyframes pulse {
+  0% { opacity: 0.6; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.0); }
+  100% { opacity: 0.6; transform: scale(0.98); }
+}
+.badge-live {
+  animation: pulse 2s ease-in-out infinite;
+  border-radius: 6px;
+}"
+LD297,web_i05,HTML/CSS,intermediate,170,9,css_only,True,".modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 50;
+}"
+LD298,web_i06,HTML/CSS,intermediate,222,8,mixed,True,"<style>
+  .chip { padding: 4px 10px; border: 1px solid #cbd5e1; }
+  .chip.on { background: #dbeafe; color: #1e40af; }
+</style>
+<div class=""tags"">
+  <span class=""chip on"">Python</span>
+  <span class=""chip"">SQL</span>
+</div>"
+LD299,web_i07,HTML/CSS,intermediate,219,8,mixed,True,"<style>
+  .kpi { background: #ffffff; border-radius: 10px; padding: 14px; }
+  .kpi strong { font-size: 1.4rem; color: #0f172a; }
+</style>
+<section class=""kpi"">
+  <span>Requests</span>
+  <strong>1,240</strong>
+</section>"
+LD300,web_i08,HTML/CSS,intermediate,224,6,mixed,True,"<style>
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 12px; top: 12px; background: #fff; }
+</style>
+<a class=""skip"" href=""#main-content"">Skip navigation</a>
+<main id=""main-content""><h1>Home</h1></main>"

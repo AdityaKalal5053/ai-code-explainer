@@ -63,3 +63,29 @@ def test_ml_engine_corrupt_artifact_raises_ml_engine_error(tmp_path: Path):
     assert engine.is_ready() is True
     with pytest.raises(MLEngineError, match="Failed to load ML artifacts"):
         engine.load()
+
+
+def test_language_prediction_contract_is_artifact_agnostic(ml_engine: MLEngine):
+    """Contract regression checks valid for both 303f997 and future E3 artifacts."""
+    from src.config import SUPPORTED_LANGUAGES
+    from src.language_detection import LOW_CONFIDENCE_THRESHOLD, LOW_MARGIN_THRESHOLD
+
+    canonical = set(SUPPORTED_LANGUAGES)
+    for snippet in (
+        "def add(a, b):\n    return a + b\n",
+        "SELECT id FROM users WHERE active = 1;",
+        "x = 1",
+    ):
+        pred = ml_engine.predict_language(snippet, top_k=3)
+        assert pred.predicted_language in canonical
+        assert 0.0 <= pred.confidence <= 1.0
+        assert pred.confidence_margin is not None
+        assert 0.0 <= pred.confidence_margin <= 1.0
+        assert pred.model_name.strip() != ""
+        assert math.isfinite(pred.latency_ms)
+        # Tolerance accounts for 4-decimal rounding of display fields vs. unrounded check
+        if pred.confidence < LOW_CONFIDENCE_THRESHOLD - 1e-3 or (
+            pred.confidence_margin < LOW_MARGIN_THRESHOLD - 1e-3
+        ):
+            assert pred.low_confidence is True
+

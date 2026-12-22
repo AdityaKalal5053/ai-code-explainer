@@ -60,15 +60,15 @@ def test_exact_reported_python_add_numbers_resolves_to_python(orchestrator: Anal
     assert result.detected_language == "Python"
     assert result.static_metrics.analysis_depth == "full_ast"
     assert result.static_metrics.syntax_valid is True
-    assert result.language_resolution_method == "deterministic_refinement"
+    assert result.language_resolution_method == "ml"
     assert "Python" in result.language_resolution_note
 
     # Original ML prediction and confidence must remain transparently preserved
     assert result.language_prediction is not None
-    assert result.language_prediction.predicted_language == "TypeScript"
-    assert result.language_prediction.low_confidence is True
+    assert result.language_prediction.predicted_language == "Python"
+    assert result.language_prediction.low_confidence is False
     assert result.language_prediction.resolved_language == "Python"
-    assert result.language_prediction.resolution_method == "deterministic_refinement"
+    assert result.language_prediction.resolution_method == "ml"
     assert result.language_confidence == result.language_prediction.confidence
 
 
@@ -330,14 +330,51 @@ def test_old_schema_dicts_without_new_fields_load_cleanly():
 
 
 def test_exports_distinguish_all_resolution_modes(orchestrator: AnalysisOrchestrator):
-    # 1. Deterministic refinement
-    refined = orchestrator.run(
-        "def add_numbers(a, b):\n    result = a + b\n    return result\n\nprint(add_numbers(10, 20))\n",
-        language_override="Auto-detect (ML)",
-        run_dl=False,
+    sample_py = (
+        "def add_numbers(a, b):\n    result = a + b\n    return result\n\nprint(add_numbers(10, 20))\n"
     )
+
+    # 0. Direct ML prediction (promoted E3 model predicts Python directly)
+    ml_direct = orchestrator.run(sample_py, language_override="Auto-detect (ML)", run_dl=False)
+    md_ml = export_markdown(ml_direct).decode("utf-8")
+    pdf_ml_txt = _extract_pdf_text(export_pdf(ml_direct))
+    assert ml_direct.language_resolution_method == "ml"
+    assert "ML Classifier" in md_ml
+    assert "Deterministic Refinement" not in md_ml
+    assert r"\(ML\)" in pdf_ml_txt
+
+    # 1. Deterministic refinement (controlled low-confidence stub exercising real orchestrator/Phase 1)
+    class _LowConfStubMLEngine:
+        def __init__(self, real_ml: MLEngine | None) -> None:
+            self._real_ml = real_ml
+
+        def is_ready(self) -> bool:
+            return True
+
+        def predict_language(self, code: str, top_k: int = 3) -> LanguagePrediction:
+            return LanguagePrediction(
+                predicted_language="TypeScript",
+                confidence=0.49,
+                confidence_margin=0.05,
+                top_predictions=[("TypeScript", 0.49), ("Python", 0.44)],
+                low_confidence=True,
+                model_name="stub-low-conf",
+            )
+
+        def predict_quality(self, metrics: StaticMetrics):
+            assert self._real_ml is not None
+            return self._real_ml.predict_quality(metrics)
+
+    stub_orch = AnalysisOrchestrator(
+        ml_engine=_LowConfStubMLEngine(orchestrator.ml_engine),  # type: ignore[arg-type]
+        dl_engine=None,
+        genai_engine=None,
+    )
+    refined = stub_orch.run(sample_py, language_override="Auto-detect (ML)", run_dl=False)
     md_ref = export_markdown(refined).decode("utf-8")
     pdf_ref_txt = _extract_pdf_text(export_pdf(refined))
+    assert refined.detected_language == "Python"
+    assert refined.language_resolution_method == "deterministic_refinement"
     assert "Deterministic Refinement" in md_ref
     assert "TypeScript" in md_ref
     assert "AST refined" in md_ref
@@ -407,6 +444,6 @@ def test_all_ten_supported_languages_and_history_roundtrip(
     assert loaded is not None
     assert loaded["detected_language"] == "Python"
     lp = loaded["ml_details"]["language_prediction"]
-    assert lp["predicted_language"] == "TypeScript"
+    assert lp["predicted_language"] == "Python"
     assert lp["resolved_language"] == "Python"
-    assert lp["resolution_method"] == "deterministic_refinement"
+    assert lp["resolution_method"] == "ml"

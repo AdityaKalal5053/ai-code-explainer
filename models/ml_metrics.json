@@ -3,7 +3,22 @@
   "dataset_path": "data/code_dataset.csv",
   "language_classifier": {
     "selected_model": "CalibratedLinearSVC",
+    "model_name": "E3 + CalibratedLinearSVC",
+    "artifact_schema_version": "language_classifier_v2",
+    "feature_pipeline_version": "E3_77pat_py_ast_mask",
     "classes": [
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "Java",
+      "C++",
+      "C",
+      "Go",
+      "Rust",
+      "SQL",
+      "HTML/CSS"
+    ],
+    "pipeline_classes_order": [
       "C",
       "C++",
       "Go",
@@ -15,30 +30,35 @@
       "SQL",
       "TypeScript"
     ],
+    "class_order_note": "classes defines confusion_matrix row/column order (SUPPORTED_LANGUAGES). pipeline_classes_order records the actual fitted sklearn pipe.classes_ order used by predict_proba() columns (typically lexicographical). Do not assume both match.",
     "cv_comparison": {
-      "LogisticRegression": {
-        "cv_macro_f1_mean": 0.856,
-        "cv_macro_f1_std": 0.0542
-      },
       "CalibratedLinearSVC": {
-        "cv_macro_f1_mean": 0.8808,
-        "cv_macro_f1_std": 0.0882
-      },
-      "ComplementNB": {
-        "cv_macro_f1_mean": 0.7384,
-        "cv_macro_f1_std": 0.1127
+        "cv_macro_f1_mean": 0.9415,
+        "cv_macro_f1_std": 0.028
       }
     },
-    "split_method": "StratifiedGroupKFold (4-fold hold-out = 25%, grouped by archetype_id)",
-    "train_samples": 900,
-    "test_samples": 300,
-    "total_samples": 1200,
-    "holdout_accuracy": 1.0,
-    "holdout_macro_f1": 1.0,
+    "split_method": "Stage 2B-3B Track B: 3x5-fold StratifiedGroupKFold (420 rows, 415 same-language clusters); Hold-out/Confusion Matrix: Stage 2B-4A frozen OOD benchmark (45 labeled cases)",
+    "train_samples": 420,
+    "test_samples": 45,
+    "total_samples": 420,
+    "holdout_accuracy": 0.9556,
+    "holdout_macro_f1": 0.9519,
     "confusion_matrix": [
       [
-        30,
+        13,
         0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        5,
         0,
         0,
         0,
@@ -50,20 +70,8 @@
       ],
       [
         0,
-        30,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        30,
+        4,
         0,
         0,
         0,
@@ -76,8 +84,20 @@
         0,
         0,
         0,
-        30,
+        2,
         0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3,
         0,
         0,
         0,
@@ -89,20 +109,8 @@
         0,
         0,
         0,
-        30,
         0,
-        0,
-        0,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        0,
-        0,
-        30,
+        4,
         0,
         0,
         0,
@@ -115,7 +123,7 @@
         0,
         0,
         0,
-        30,
+        3,
         0,
         0,
         0
@@ -128,7 +136,7 @@
         0,
         0,
         0,
-        30,
+        3,
         0,
         0
       ],
@@ -141,7 +149,7 @@
         0,
         0,
         0,
-        30,
+        3,
         0
       ],
       [
@@ -154,83 +162,147 @@
         0,
         0,
         0,
-        30
+        3
       ]
     ],
     "classification_report": {
-      "C": {
+      "Python": {
         "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 30.0
-      },
-      "C++": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 30.0
-      },
-      "Go": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 30.0
-      },
-      "HTML/CSS": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 30.0
-      },
-      "Java": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 30.0
+        "recall": 0.9286,
+        "f1-score": 0.963,
+        "support": 14.0
       },
       "JavaScript": {
         "precision": 1.0,
         "recall": 1.0,
         "f1-score": 1.0,
-        "support": 30.0
-      },
-      "Python": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 30.0
-      },
-      "Rust": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 30.0
-      },
-      "SQL": {
-        "precision": 1.0,
-        "recall": 1.0,
-        "f1-score": 1.0,
-        "support": 30.0
+        "support": 5.0
       },
       "TypeScript": {
         "precision": 1.0,
         "recall": 1.0,
         "f1-score": 1.0,
-        "support": 30.0
+        "support": 4.0
       },
-      "accuracy": 1.0,
-      "macro avg": {
+      "Java": {
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1-score": 0.6667,
+        "support": 3.0
+      },
+      "C++": {
         "precision": 1.0,
         "recall": 1.0,
         "f1-score": 1.0,
-        "support": 300.0
+        "support": 3.0
       },
-      "weighted avg": {
+      "C": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1-score": 0.8889,
+        "support": 4.0
+      },
+      "Go": {
         "precision": 1.0,
         "recall": 1.0,
         "f1-score": 1.0,
-        "support": 300.0
+        "support": 3.0
+      },
+      "Rust": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
+      },
+      "SQL": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
+      },
+      "HTML/CSS": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 3.0
       }
+    },
+    "explicit_metric_provenance": {
+      "training_rows": 420,
+      "ood_labeled_test_cases": 45,
+      "ood_ambiguous_cases": 4,
+      "cv_source": "docs/PHASE2_STAGE2B3B_REPORT.md",
+      "holdout_source": "docs/PHASE2_STAGE2B4A_OOD_REPORT.md",
+      "stale_303f997_metrics_retained": false
+    },
+    "note": "cv_comparison reports Stage 2B-3B Track B 3x5-fold StratifiedGroupKFold metrics; holdout_accuracy, holdout_macro_f1, confusion_matrix, and classification_report all report Stage 2B-4A frozen 45-case raw ML OOD evaluation metrics (matrix axes follow classes=SUPPORTED_LANGUAGES; predict_proba columns follow pipeline_classes_order).",
+    "provenance": {
+      "source_files": [
+        {
+          "path": "data/language_detection_samples.csv",
+          "sha256": "1a339858cc424be4a95007f9c45173dee8859f4ad96e10c632365dd69699395f",
+          "rows_selected": 300,
+          "selection": "all rows (new_300)"
+        },
+        {
+          "path": "data/code_dataset.csv",
+          "sha256": "a4c307f91d9fa121eaba3ba9c0b166a80409a99f87fc958b4f29c2babe95362c",
+          "rows_selected": 120,
+          "selection": "variant == 'clean' only (legacy_clean_120)"
+        }
+      ],
+      "total_rows": 420,
+      "class_distribution": {
+        "C": 42,
+        "C++": 42,
+        "Go": 42,
+        "HTML/CSS": 42,
+        "Java": 42,
+        "JavaScript": 42,
+        "Python": 42,
+        "Rust": 42,
+        "SQL": 42,
+        "TypeScript": 42
+      },
+      "random_seed": 42,
+      "feature_pipeline_version": "E3_77pat_py_ast_mask",
+      "artifact_schema_version": "language_classifier_v2",
+      "runtime_versions": {
+        "python": "3.11.18 | packaged by conda-forge | (main, Oct 26 2026, 11:29:07) [MSC v.1944 64 bit (AMD64)]",
+        "scikit_learn": "1.9.1",
+        "numpy": "2.4.6",
+        "pandas": "2.3.3",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0"
+      },
+      "trained_at": "2026-12-22T05:22:56.470502+00:00"
+    },
+    "stage2b3b_track_b_summary": {
+      "cv_protocol": "3x5-fold StratifiedGroupKFold (same-language clusters, seeds 42/123/2026)",
+      "combined_macro_f1_mean": 0.9415,
+      "combined_macro_f1_std": 0.028,
+      "new_300_slice_macro_f1": 0.9216,
+      "legacy_clean_120_slice_macro_f1": 0.9917,
+      "combined_logloss": 0.3909,
+      "combined_brier": 0.1467,
+      "combined_min_precision": 0.86,
+      "combined_min_recall": 0.89,
+      "report_path": "docs/PHASE2_STAGE2B3B_REPORT.md"
+    },
+    "stage2b4a_ood_summary": {
+      "total_cases": 49,
+      "labeled_cases": 45,
+      "ambiguous_cases": 4,
+      "raw_accuracy": 0.9556,
+      "raw_macro_f1": 0.9519,
+      "raw_logloss_unrounded": 0.2837,
+      "raw_brier_unrounded": 0.0919,
+      "phase1_refined_accuracy": 0.9778,
+      "phase1_refined_macro_f1": 0.9689,
+      "ambiguous_marked_uncertain": 4,
+      "clean_e2e_latency_p95_ms": 8.82,
+      "gates_passed": "12/12",
+      "report_path": "docs/PHASE2_STAGE2B4A_OOD_REPORT.md"
     }
   },
   "quality_estimator": {
@@ -291,5 +363,7 @@
       "has_syntax_error": 0.2758
     },
     "target_note": "Quality targets are computed via the documented deterministic engineering rubric (Maintainability Index / complexity proxy, documentation ratio, nesting, smells). The ML regressor approximates and generalizes this rubric from structural features."
-  }
+  },
+  "language_classifier_trained_at": "2026-12-22T05:22:56.470502+00:00",
+  "language_dataset_note": "combined_420 (data/language_detection_samples.csv [300] + data/code_dataset.csv variant=='clean' [120])"
 }
