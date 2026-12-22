@@ -213,9 +213,10 @@ def render_gemini_missing_banner(feature_name: str = "Generative AI features") -
     """Honest, actionable banner shown whenever Gemini API key is not configured."""
     st.info(
         f"**{feature_name} require a Gemini API key (currently in Offline Mode).**\n\n"
-        "No placeholder or fake AI output is generated. Everything local (Static AST, ML Language "
-        "Detection, ML Quality Scoring, UniXcoder Deep Learning, SQLite History, Dashboard, and PDF "
-        "Export) works fully right now.\n\n"
+        "No placeholder or fake AI output is generated. Static AST, ML Language Detection, "
+        "ML Quality Scoring, SQLite History, Dashboard, and PDF Export work right now "
+        "(optional UniXcoder Deep Learning runs locally via `requirements-dl.txt` and is disabled "
+        "in Cloud-Lite mode).\n\n"
         "**To enable Gemini later:**\n"
         "1. Create a free-tier key at Google AI Studio (`aistudio.google.com`).\n"
         "2. Add `GEMINI_API_KEY=your_key` to `.env` (or paste it in the sidebar *Session Override* box).\n"

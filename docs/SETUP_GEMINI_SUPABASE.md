@@ -2,11 +2,11 @@
 
 > **Current Default Status:** Neither a **Gemini API key** nor **Supabase credentials** are configured by default. Both integrations are **optional**.
 
-Out of the box (after generating local ML & DL artifacts), **AI Code Explainer** runs cleanly in **Offline / Local Development Mode** with **zero API keys**:
+Out of the box (using the committed ML artifacts, or after optional local DL setup), **AI Code Explainer** runs cleanly in **Offline / Local Development Mode** with **zero API keys**:
 - Static / AST analysis (`ast`, `radon`, heuristics) ✅
-- ML Language Detection (10 languages, `scikit-learn`) ✅
-- ML Code Quality Scoring (`scikit-learn`) ✅
-- DL Semantic Pattern Matching & Code Comparison (`microsoft/unixcoder-base-nine` on CPU) ✅
+- ML Language Detection (10 languages, promoted E3 `CalibratedLinearSVC`) ✅
+- ML Code Quality Scoring (`GradientBoostingRegressor`, `scikit-learn`) ✅
+- DL Semantic Pattern Matching & Code Comparison (`microsoft/unixcoder-base-nine` on CPU — **full local DL setups only** via `requirements-dl.txt`; disabled in Cloud-Lite mode) ✅
 - Persistent History & Analytics Dashboard (**Local SQLite Fallback**) ✅
 - PDF, Markdown & JSON Report Exports ✅
 
@@ -122,7 +122,7 @@ python -m pip install -r requirements-dl.txt
 python scripts/build_pattern_index.py
 ```
 
-*(Note: `data/code_dataset.csv` and `data/code_patterns.csv` are already committed. Only re-run `python scripts/train_ml_models.py` if you intentionally retrain the ML models.)*
+*(Note: `data/code_dataset.csv`, `data/language_detection_samples.csv`, and `data/code_patterns.csv` are already committed. To retrain **only the promoted E3 language classifier**, use `python scripts/train_language_classifier_e3.py --backup-dir <new_external_backup_dir>`. **WARNING:** `scripts/train_ml_models.py` trains the quality estimator and the **legacy baseline** language classifier; running it directly can overwrite both the promoted E3 `models/language_classifier.joblib` and `models/ml_metrics.json`.)*
 
 ### Conda Alternative (Windows Example)
 ```powershell
@@ -163,7 +163,7 @@ If `HF_HOME` is unset, `src/config.py` uses `D:\hf_cache` on Windows **only when
 | :--- | :--- | :--- |
 | Sidebar shows `DL Offline (Lite)` or `DL Index Only` | Running Cloud-Lite (`ENABLE_RUNTIME_DL=false` or `torch`/`transformers` omitted) | Expected on Streamlit Cloud free tier. Pattern corpus browsing still works; install `requirements-dl.txt` locally for live UniXcoder inference. |
 | Sidebar shows `DL Index Pending` | DL packages are installed locally, but `models/pattern_embeddings.npz` has not been built | Run `python scripts/build_pattern_index.py` locally. |
-| Sidebar shows `ML Missing` / `ML Load Error` | `.joblib` artifacts missing or incompatible `scikit-learn` minor version | Verify `scikit-learn>=1.9,<2.0` on Python 3.11, or run `python scripts/train_ml_models.py`. |
+| Sidebar shows `ML Missing` / `ML Load Error` | `.joblib` artifacts missing or incompatible `scikit-learn` minor version | Verify `scikit-learn>=1.9,<2.0` on Python 3.11. To rebuild the promoted E3 language classifier, run `python scripts/train_language_classifier_e3.py --backup-dir <new_external_backup_dir>`. (`scripts/train_ml_models.py` is legacy/quality-estimator only and WARNING: can overwrite the promoted E3 `language_classifier.joblib` and `ml_metrics.json`.) |
 | UniXcoder download hangs or fails | No internet access or low disk space in `HF_HOME` | Verify internet connectivity for the one-time `~482 MB` download and point `HF_HOME` to a drive with free space. |
 | `Gemini API authentication failed` / `401` / `403` | Invalid or mistyped `GEMINI_API_KEY` | Double-check `.env` (no quotes/spaces) or re-enter in the sidebar override. |
 | `Gemini API rate limit or quota reached` (`429`) | Free-tier quota exhausted temporarily | Wait and retry, or switch `GEMINI_MODEL` to `gemini-2.5-flash-lite`. |

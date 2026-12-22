@@ -1,7 +1,8 @@
-# Dataset Card — `code_dataset.csv` & `code_patterns.csv`
+# Dataset Card — `code_dataset.csv`, `language_detection_samples.csv` & `code_patterns.csv`
 
 ## 1. Overview
-- **Primary ML dataset:** `data/code_dataset.csv` (**1,200 labeled snippets**, 120 per language across 10 languages).
+- **Promoted E3 language-classifier training set (`combined_420`):** `data/language_detection_samples.csv` (**300 distinct snippets**, 30 per language) + the **120 `variant == 'clean'` rows** from `data/code_dataset.csv` (`420` total, `42` per language).
+- **Quality estimator & legacy baseline dataset:** `data/code_dataset.csv` (**1,200 labeled snippets**, 120 per language across 10 languages; includes 157 exact duplicate code strings across variants).
 - **DL retrieval corpus:** `data/code_patterns.csv` (curated algorithms, design patterns, data structures, and anti-patterns embedded with `microsoft/unixcoder-base-nine`).
 - **Demo samples:** `data/sample_snippets.json` (8 curated snippets for quick interactive testing).
 
@@ -14,7 +15,9 @@ Each of the 10 target languages has **12 distinct base archetypes** (algorithms,
 `Python`, `JavaScript`, `TypeScript`, `Java`, `C++`, `C`, `Go`, `Rust`, `SQL`, `HTML/CSS` (120 rows each — perfectly balanced).
 
 ## 4. Leak-Free Evaluation Split
-Every row includes an `archetype_id`. Model training (`scripts/train_ml_models.py`) uses **`GroupShuffleSplit(test_size=0.25)`** and **5-fold `StratifiedGroupKFold` / `GroupKFold`** grouped by `archetype_id` so variants of the same program never appear in both train and test sets.
+Every row in `data/code_dataset.csv` includes an `archetype_id`.
+- **Promoted E3 language classifier (`scripts/train_language_classifier_e3.py`):** Trained on `combined_420` (`420` rows, `0` exact normalized duplicates), evaluated in Stage 2B-3B via **`3×5-fold StratifiedGroupKFold`** over `415` same-language clusters and in Stage 2B-4A on a separate frozen 45-case OOD benchmark (+ 4 ambiguous cases).
+- **Quality estimator & legacy baseline (`scripts/train_ml_models.py`):** Uses **`StratifiedGroupKFold` / `GroupKFold`** grouped by `archetype_id` so variants of the same program never appear in both train and test sets. **Warning:** running `scripts/train_ml_models.py` directly can overwrite the promoted E3 `models/language_classifier.joblib` and `models/ml_metrics.json`.
 
 ## 5. Quality Score Target Transparency
 The numeric target `quality_score` (0–100) is produced by a **documented deterministic engineering rubric** (`compute_rubric_quality_score` in `src/static_analysis.py`) combining:

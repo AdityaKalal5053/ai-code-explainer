@@ -4,13 +4,13 @@
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Scikit-learn](https://img.shields.io/badge/ML-Scikit--learn-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![PyTorch CPU](https://img.shields.io/badge/DL-PyTorch%20CPU%20%2B%20UniXcoder--nine-EE4C2C?logo=pytorch&logoColor=white)](https://huggingface.co/microsoft/unixcoder-base-nine)
-[![Tests](https://img.shields.io/badge/Tests-49%20passed%20(non--live)-16A34A)](docs/TESTING.md)
+[![Tests](https://img.shields.io/badge/Tests-94%20passed%20(selected%20non--live%2Fnon--slow)-16A34A)](docs/TESTING.md)
 [![Lint](https://img.shields.io/badge/Ruff-All%20checks%20passed-2563EB)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A)](LICENSE)
 
 A modular, multi-paradigm AI platform for **understanding, debugging, analyzing, comparing, optimizing, and learning programming code**—designed with real, independently testable components across **Static/AST Analysis**, **Machine Learning**, **Deep Learning**, and optional **Generative AI**.
 
-> **Honest Status Notice:** Neither `GEMINI_API_KEY` nor Supabase credentials are configured in the default repository environment. All local Static, ML, DL, SQLite History, Dashboard, and Report Export features run offline (after the one-time local artifact build below), while Gemini-powered and cloud Supabase features remain unavailable until you add your own credentials. **No fake AI outputs are ever generated.**
+> **Live Demo & Honest Status Notice:** Live Cloud-Lite deployment: **[ai-code-explainer-aditya.streamlit.app](https://ai-code-explainer-aditya.streamlit.app/)** (runs Static AST, promoted E3 ML models, Report Exports, and ephemeral Local SQLite Fallback with `ENABLE_RUNTIME_DL=false`). UniXcoder Deep Learning runs in **full local DL setups** via `requirements-dl.txt` and is disabled on Streamlit Community Cloud. Neither `GEMINI_API_KEY` nor Supabase credentials are configured in the default environment, so Gemini-powered and cloud Supabase features remain unavailable until you add your own credentials. **No fake AI outputs are ever generated.**
 
 ---
 
@@ -37,7 +37,7 @@ Learners and developers often juggle separate tools to inspect unfamiliar snippe
 ## Features by Current Status
 
 ### 1. Verified Locally Offline *(no API keys required after local artifact build)*
-- **Programming Language Detection (ML):** 10-language `scikit-learn` TF-IDF + `CalibratedLinearSVC` classifier with top-3 probability bars and low-confidence warnings.
+- **Programming Language Detection (ML):** 10-language promoted E3 `scikit-learn` classifier (`CalibratedLinearSVC` with char/token TF-IDF + 77 regex syntax indicators + Python AST string masking) with top-3 probability bars and conservative low-confidence AST refinement that preserves raw ML predictions.
 - **Static / AST Metrics & Checks:** Full Python `ast` + `radon` metrics (LOC/SLOC, cyclomatic complexity, Maintainability Index, Halstead volume, nesting depth, bare `except`, mutable defaults, recursion hint) plus safe regex/brace heuristics for non-Python languages. **User code is never executed.**
 - **Code Quality Analysis & Scoring (ML):** `GradientBoostingRegressor` predicting 0–100 quality scores and risk bands from structural features against a documented engineering rubric.
 - **Semantic Pattern & Anti-Pattern Retrieval (DL):** Pretrained `microsoft/unixcoder-base-nine` 768-d embeddings running locally on CPU (`131.74 ms` warm single-snippet benchmark) against 72 curated algorithms, patterns, data structures, and anti-patterns + 16 zero-shot NL↔PL concept tags.
@@ -140,7 +140,12 @@ python -m pip install -r requirements-dl.txt
 # Generate local DL embedding index (excluded from Git via .gitignore)
 python scripts/build_pattern_index.py
 
-# Optional: only needed to regenerate ML artifacts or committed CSV datasets
+# Optional: retrain promoted E3 language classifier ONLY (requires a fresh external backup dir)
+# python scripts/train_language_classifier_e3.py --backup-dir <new_external_backup_dir>
+#
+# WARNING: scripts/train_ml_models.py trains the quality estimator AND the legacy baseline
+# language classifier. Running it directly can replace the promoted E3
+# models/language_classifier.joblib and models/ml_metrics.json.
 # python scripts/train_ml_models.py
 # python scripts/build_dataset.py
 # python scripts/build_patterns_csv.py
@@ -174,20 +179,24 @@ See [`docs/SETUP_GEMINI_SUPABASE.md`](docs/SETUP_GEMINI_SUPABASE.md) for optiona
 
 ## Real Measured Model Benchmarks
 
-- **ML Language Classifier (`CalibratedLinearSVC`):** 5-fold `StratifiedGroupKFold` CV macro-F1 **`0.8808 ± 0.0882`** across 1,200 archetype-grouped snippets (`10` languages). Single 4-fold hold-out (300 rows): `1.0000` accuracy / macro-F1 *(use the 5-fold CV score as the conservative estimate)*.
+- **ML Language Classifier (`E3 + CalibratedLinearSVC`, promoted):** `3×5-fold StratifiedGroupKFold` CV (`combined_420`: 420 rows, 415 same-language clusters) macro-F1 **`0.9415 ± 0.0280`** (`new_300` slice: `0.9216`, `legacy_clean_120` slice: `0.9917`; log-loss `0.3909`, Brier `0.1467`). Stage 2B-4A frozen **45-case OOD benchmark** (+ 4 ambiguous): raw ML **`43/45 (95.56%)`**, macro-F1 **`0.9519`** (log-loss `0.2837`, Brier `0.0919`); Phase 1 refined **`44/45 (97.78%)`**, macro-F1 **`0.9689`**, `4/4` ambiguous marked uncertain. *(Historical legacy baseline prior to E3: `0.8808 ± 0.0882` CV on 1,200 rows containing 157 exact duplicates. Because the OOD set has 45 labeled cases—3–5 per non-Python language—1 case equals 2.22%.)*
 - **ML Quality Estimator (`GradientBoostingRegressor`):** 5-fold `GroupKFold` CV MAE **`2.638`**, R² **`0.8509`**; hold-out MAE **`2.154`**, RMSE **`3.580`**, R² **`0.9162`** *(trained on a documented deterministic rubric — see [`data/DATASET_CARD.md`](data/DATASET_CARD.md))*.
-- **DL Semantic Encoder (`microsoft/unixcoder-base-nine`, CPU):** `768-d` embeddings over 72 curated patterns + 16 NL concepts; measured warm single-snippet CPU inference **`131.74 ms`** (`~481.8 MB` cached).
+- **DL Semantic Encoder (`microsoft/unixcoder-base-nine`, local CPU-only):** `768-d` embeddings over 72 curated patterns + 16 NL concepts; measured warm single-snippet CPU inference **`131.74 ms`**, cold CPU load **`327.39 s`** (`~481.8 MB` cached).
 
 ---
 
 ## Testing & Linting
 
 ```bash
-python -m pytest -m "not live" -v   # 49 passed in 18.33s
-python -m ruff check .              # All checks passed
+# Previously verified selected non-live/non-slow run (excludes the 2 benchmark-reading files):
+ENABLE_RUNTIME_DL=false python -m pytest -m "not live and not slow" \
+  --ignore=tests/unit/test_language_eval_benchmark.py \
+  --ignore=tests/unit/test_language_dataset.py tests -q   # 94 passed (0 failed)
+
+python -m ruff check .                                    # All checks passed
 ```
 
-Optional live Gemini/Supabase checks remain skipped until credentials are added to `.env`.
+The `94 passed` count is **not** the complete project test suite: it covers the selected non-live/non-slow run excluding `tests/unit/test_language_eval_benchmark.py` and `tests/unit/test_language_dataset.py` (3 `def test_` functions each) and the 2 slow local DL tests in `tests/integration/test_dl_engine.py`. Optional live Gemini/Supabase checks remain skipped until credentials are added to `.env`.
 
 ---
 
@@ -212,13 +221,13 @@ app.py                      # Streamlit entry point & live overview
 pages/                      # 6 multi-page app views (Core + Stretch + Insights)
 src/                        # Modular Static, ML, DL, GenAI, DB, PDF & UI helpers
 scripts/                    # Reproducible dataset, ML training, DL indexing & diagnostics
-data/                       # code_dataset.csv, code_patterns.csv, DATASET_CARD.md, samples
+data/                       # code_dataset.csv, language_detection_samples.csv, code_patterns.csv, DATASET_CARD.md, samples
 models/                     # ML .joblib models + JSON metrics; pattern_embeddings.npz local-only (.gitignore)
 requirements.txt            # Lightweight Cloud-Lite dependencies (no torch/transformers)
 requirements-dl.txt         # Optional local DL dependencies (CPU PyTorch + transformers)
 sql/schema.sql              # Supabase PostgreSQL DDL + indexes + RLS templates
-tests/                      # Unit & integration test suites (49 non-live tests)
-docs/                       # Setup guide, architecture notes, testing report, screenshots & PDF report
+tests/                      # 71 def test_ functions across 15 files (see docs/TESTING.md for run scopes)
+docs/                       # Setup guide, architecture notes, testing report, Phase 2 reports, screenshots & PDF report
 ```
 
 ## Security Notes

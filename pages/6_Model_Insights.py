@@ -28,7 +28,11 @@ tab_ml, tab_dl, tab_matrix, tab_setup = st.tabs([
 with tab_ml:
     metrics = load_json_artifact("ml_metrics.json")
     if not metrics:
-        st.warning("`models/ml_metrics.json` not found. Run `python scripts/train_ml_models.py`.")
+        st.warning(
+            "`models/ml_metrics.json` not found. Run `python scripts/train_language_classifier_e3.py "
+            "--backup-dir <new_external_backup_dir>` for the promoted E3 language classifier "
+            "(legacy `scripts/train_ml_models.py` trains the quality estimator and legacy baseline and can overwrite E3 artifacts)."
+        )
     else:
         lc = metrics["language_classifier"]
         qe = metrics["quality_estimator"]
@@ -36,16 +40,28 @@ with tab_ml:
         st.markdown("### Model 1 — Programming Language Classifier (10 Languages)")
         m1, m2, m3, m4, m5 = st.columns(5)
         best_cv = lc["cv_comparison"][lc["selected_model"]]
+        is_e3_metrics = bool(lc.get("stage2b3b_track_b_summary") or lc.get("stage2b4a_ood_summary"))
+        cv_label = "3×5-Fold CV Macro-F1" if is_e3_metrics else "5-Fold CV Macro-F1"
+        acc_label = "OOD Hold-out Accuracy" if is_e3_metrics else "Hold-out Accuracy"
+        f1_label = "OOD Hold-out Macro-F1" if is_e3_metrics else "Hold-out Macro-F1"
+        rows_label = "OOD Test / Train" if is_e3_metrics else "Test / Train Rows"
         m1.metric("Selected Model", lc["selected_model"])
-        m2.metric("5-Fold CV Macro-F1", f"{best_cv['cv_macro_f1_mean']:.4f}", f"±{best_cv['cv_macro_f1_std']:.4f}")
-        m3.metric("Hold-out Accuracy", f"{lc['holdout_accuracy']:.2%}")
-        m4.metric("Hold-out Macro-F1", f"{lc['holdout_macro_f1']:.4f}")
-        m5.metric("Test / Train Rows", f"{lc['test_samples']} / {lc['train_samples']}")
-        st.caption(
-            f"Split strategy: **{lc['split_method']}** (prevents template/archetype leakage). "
-            "Treat the **5-fold Group CV score** as the conservative generalization estimate; "
-            "a single 300-row hold-out fold can be more optimistic."
-        )
+        m2.metric(cv_label, f"{best_cv['cv_macro_f1_mean']:.4f}", f"±{best_cv['cv_macro_f1_std']:.4f}")
+        m3.metric(acc_label, f"{lc['holdout_accuracy']:.2%}")
+        m4.metric(f1_label, f"{lc['holdout_macro_f1']:.4f}")
+        m5.metric(rows_label, f"{lc['test_samples']} / {lc['train_samples']}")
+        if is_e3_metrics:
+            st.caption(
+                f"Split strategy: **{lc['split_method']}** (prevents template/archetype leakage). "
+                "CV reports **3×5-fold `StratifiedGroupKFold`** across 415 same-language clusters; "
+                "the hold-out confusion matrix and accuracy reflect the **45-case frozen OOD benchmark** "
+                "(3–5 cases per non-Python language; 1 case = 2.22%; 4 ambiguous cases excluded from labeled accuracy)."
+            )
+        else:
+            st.caption(
+                f"Split strategy: **{lc['split_method']}** (prevents template/archetype leakage). "
+                "Treat the **5-fold Group CV score** as the conservative generalization estimate."
+            )
 
         c_left, c_right = st.columns([1.2, 1])
         with c_left:
@@ -73,7 +89,12 @@ with tab_ml:
                 {"Model": name, "CV Macro-F1": v["cv_macro_f1_mean"], "Std": v["cv_macro_f1_std"]}
                 for name, v in lc["cv_comparison"].items()
             ]
-            st.markdown("##### 5-Fold Stratified Group CV Comparison")
+            cv_heading = (
+                "##### 3×5-Fold Stratified Group CV Comparison"
+                if is_e3_metrics
+                else "##### 5-Fold Stratified Group CV Comparison"
+            )
+            st.markdown(cv_heading)
             st.dataframe(pd.DataFrame(cv_rows), use_container_width=True, hide_index=True)
 
             rep = lc.get("classification_report", {})

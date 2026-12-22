@@ -52,12 +52,14 @@ class MLEngine:
         if not self.language_model_path.exists():
             raise MLEngineError(
                 f"Language classifier not found at {self.language_model_path}. "
-                "Run: python scripts/train_ml_models.py"
+                "Run: python scripts/train_language_classifier_e3.py --backup-dir <new_external_backup_dir>"
             )
         if not self.quality_model_path.exists():
             raise MLEngineError(
                 f"Quality estimator not found at {self.quality_model_path}. "
-                "Run: python scripts/train_ml_models.py"
+                "Legacy trainer scripts/train_ml_models.py builds the quality estimator and legacy baseline "
+                "language classifier (WARNING: running it can overwrite the promoted E3 language_classifier.joblib "
+                "and ml_metrics.json)."
             )
         try:
             self._lang_bundle = joblib.load(self.language_model_path)
@@ -67,7 +69,9 @@ class MLEngine:
             self._qual_bundle = None
             raise MLEngineError(
                 f"Failed to load ML artifacts from {self.models_dir}: {exc}. "
-                "Verify scikit-learn compatibility or run: python scripts/train_ml_models.py"
+                "Verify scikit-learn compatibility. To retrain the promoted E3 language classifier run: "
+                "python scripts/train_language_classifier_e3.py --backup-dir <new_external_backup_dir> "
+                "(scripts/train_ml_models.py is legacy/quality-estimator only and can overwrite E3 artifacts)."
             ) from exc
         if self.metrics_path.exists():
             self._metrics = json.loads(self.metrics_path.read_text(encoding="utf-8"))

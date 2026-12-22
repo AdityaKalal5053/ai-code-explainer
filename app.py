@@ -57,9 +57,14 @@ qual_r2 = (
 )
 saved_count = len(repo.list_analyses(limit=500))
 
+lang_cv_sub = (
+    "3×5-fold Group CV macro-F1"
+    if ml_metrics and ml_metrics.get("language_classifier", {}).get("stage2b3b_track_b_summary")
+    else "5-fold Group CV macro-F1"
+)
 c1, c2, c3, c4 = st.columns(4)
 with c1:
-    st.markdown(render_kpi_card("ML Engine (sklearn)", lang_cv, "5-fold Group CV macro-F1"), unsafe_allow_html=True)
+    st.markdown(render_kpi_card("ML Engine (sklearn)", lang_cv, lang_cv_sub), unsafe_allow_html=True)
 with c2:
     st.markdown(render_kpi_card("Quality Estimator", qual_r2, "Rubric-trained regressor"), unsafe_allow_html=True)
 with c3:

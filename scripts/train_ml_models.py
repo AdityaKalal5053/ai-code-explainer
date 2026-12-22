@@ -1,10 +1,17 @@
-"""Train, benchmark, evaluate, and serialize scikit-learn models for AI Code Explainer.
+"""LEGACY / QUALITY-ESTIMATOR TRAINER — train, benchmark, and serialize baseline scikit-learn models.
 
-Models trained:
-  1. Language Classifier (10 programming languages) — dual char_wb + word TF-IDF.
-     Evaluated via GroupShuffleSplit (no archetype leakage) + 5-fold StratifiedGroupKFold.
-  2. Code Quality Estimator (0-100 score) — numeric static/AST features against
-     the documented engineering rubric target.
+WARNING: DO NOT run this script to retrain the promoted production language classifier.
+Running this script directly can overwrite ``models/language_classifier.joblib`` (replacing
+the promoted E3 classifier) and ``models/ml_metrics.json`` with legacy baseline outputs
+(0.8808 CV macro-F1 on 1,200 rows with 157 exact duplicate code strings).
+
+Use instead:
+  - Promoted E3 language classifier:
+      ``python scripts/train_language_classifier_e3.py --backup-dir <new_external_backup_dir>``
+  - This script (legacy reference / quality estimator only):
+      1. Legacy baseline Language Classifier (10 languages) — dual char_wb + word TF-IDF.
+      2. Code Quality Estimator (0-100 score) — numeric static/AST features against
+         the documented engineering rubric target.
 """
 
 from __future__ import annotations
